@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "motive",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/*", "!/css/*", "!/js/*", "!/img/*", "!/font/*", "!/tel/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "motive", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrazioni" }],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

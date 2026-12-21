@@ -1,0 +1,9 @@
+.fermo{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:32px;background:#070809;color:#dfe3e8;font-family:GSF,system-ui,sans-serif}
+.fermo b{font-size:26px;font-weight:400}.fermo p{margin:0;max-width:30ch;line-height:1.5;color:#9aa3ad}.fermo .sym{font-size:44px;color:#9aa3ad}
+.manda{position:absolute;inset:0;z-index:92;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55)}
+.manda form{background:#1e2023;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;font-family:GSF,sans-serif;color:#eee}
+.manda h3{margin:0;font-weight:500;font-size:20px}.manda blockquote{margin:0;padding:10px 14px;background:#2b2e33;border-radius:12px;max-height:110px;overflow:auto;font-size:14.5px;line-height:1.4;white-space:pre-wrap}
+.manda label{font-size:13px;color:#aeb6bf}.manda textarea,.manda input{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#101214;color:#fff;border:1px solid #535b64;border-radius:12px;padding:11px;font:400 16px GSF,sans-serif;resize:none}
+.manda div{display:flex;gap:10px;justify-content:flex-end}.manda button{height:46px;padding:0 20px;border-radius:23px;font-size:15px;color:#fff}.manda [type=submit]{background:#dfe3e8;color:#111;font-weight:600}
+.rete{position:absolute;left:0;right:0;top:34px;z-index:88;text-align:center;font:500 13px GSF,sans-serif;background:#6a4d12;color:#fff;padding:5px}
+.bub,.viewer img,.noteview,.mailview,.row{-webkit-touch-callout:none}

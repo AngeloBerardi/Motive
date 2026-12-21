@@ -1,0 +1,19 @@
+// I contenuti riservati sono file cifrati accanto al sito: li apre solo il server, con la chiave CONTENT_KEY.
+import { Errore } from './base.js';
+let chiave = null, chiaveDa = null; const memoria = new Map();
+export async function byte(env, nome) {
+  if (!env.CONTENT_KEY) throw new Errore(503, 'I contenuti del caso non sono ancora attivi su questo sito.');
+  if (chiaveDa !== env.CONTENT_KEY) { chiave = await crypto.subtle.importKey('raw', Uint8Array.from(atob(env.CONTENT_KEY.trim()), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); chiaveDa = env.CONTENT_KEY; memoria.clear(); }
+  const r = await env.ASSETS.fetch(new Request('https://contenuti.interno/c/' + nome.split('/').map(encodeURIComponent).join('/') + '.bin'));
+  if (!r.ok) throw new Errore(404, 'Contenuto non trovato.');
+  const b = await r.arrayBuffer();
+  try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(nome) }, chiave, b.slice(12)); }
+  catch { throw new Errore(503, 'I contenuti del caso non si aprono: la chiave del sito non è quella giusta.'); }
+}
+export async function leggi(env, nome) {
+  const k = nome + '.json';
+  if (!memoria.has(k)) memoria.set(k, JSON.parse(new TextDecoder().decode(await byte(env, k))));
+  return memoria.get(k);
+}
+// Quale round serve per vedere una prova
+export const PROVE = { 'a-greg-giallo': 1, 'a-greg-orologio': 1, 'r-ire-braccialetto': 1, 'r-regali-ire': 1, 'x-nomi': 1, 'a-incendio': 2, 'a-scatola': 2, 'a-incendio2': 3, 'r-auto': 3, 'calici-1': 1, 'calici-2': 2, 'calici-3': 3 };
