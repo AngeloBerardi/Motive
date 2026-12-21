@@ -48,7 +48,7 @@ function azioneDa(testo, c) {
     tv: () => [10, 11, 12, 13].includes(+a.lettera) && { tipo: 'tv', lettera: +a.lettera, etichetta: `Mostra la lettera ${+a.lettera} sulla TV` },
     aiuto: () => { const x = c.R.aiuti.find(y => y.id === a.id), g = Math.min(3, Math.max(1, +a.grado || 1)); return x && ['M', 'C'].includes(a.a) && (g < 3 || c.spoiler) && { tipo: 'aiuto', id: x.id, grado: g, a: a.a, etichetta: `Manda ai ${a.a === 'M' ? 'Montecchi' : 'Capuleti'} l’aiuto: «${x.gradi[g - 1]}»` }; },
   }[a.tipo]();
-  return { testo: pulito, azione: ok || null };
+  return { testo: pulito || (ok ? 'Ho preparato l’azione: controllala e confermala.' : 'Non ho capito. Prova a dirlo in un altro modo.'), azione: ok || null };
 }
 const estrai = r => { const t = r?.response ?? r?.choices?.[0]?.message?.content ?? r?.result?.response ?? ''; return String(t).replace(/<think>[\s\S]*?<\/think>/g, '').trim(); };
 export async function rispondi(env, c, storia, domanda) {
