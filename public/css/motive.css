@@ -130,3 +130,8 @@ table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;v
 @media(max-width:620px){.contenuti,.coppia{grid-template-columns:1fr}.fondo>.largo{grid-template-columns:1fr}.riepilogo>div{grid-template-columns:1fr;gap:0}.eroe .azioni .tasto,.modulo>.tasto{width:100%}.foglio{padding:1.6rem 1.3rem;font-size:.94rem}.passi li{padding-left:3.2rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff;color:#000}.cima,.fondo,.azioni{display:none}h1,h2,dd{color:#000}}
+/* Camera oscura */
+.copertina+.copertina{margin-top:2rem}.copertina.rossa{background:#190706}.copertina.rossa .tasto{background:#e8402c;color:#160403}.copertina.rossa:hover .tasto{background:#ff5a45}
+.oscura{--accento:#ff5a45;background:#0b0606}.oscura .tasto:not(.vuoto,.piccolo,.pericolo){background:#e8402c;color:#160403}.oscura .tasto:not(.vuoto,.piccolo,.pericolo):hover{background:#ff5a45}
+.oscura .caso-testa:after{background:linear-gradient(90deg,#0b0606 6%,rgba(11,6,6,.8) 42%,rgba(11,6,6,.1)),linear-gradient(0deg,#0b0606,transparent 35%)}.oscura .fondale{object-position:70% 40%}.oscura .caso-testa .sotto{color:#ffb6a8}
+.codicione{font:400 clamp(2.4rem,9vw,4rem)/1.1 Macchina,monospace;letter-spacing:.18em;color:var(--bianco)}

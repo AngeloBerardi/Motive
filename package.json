@@ -1,12 +1,15 @@
 {
   "name": "motive",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Motive: gialli da giocare in casa. Sito, area clienti, regia e fascicolo digitale.",
   "scripts": {
     "avvia": "node strumenti/avvia.mjs",
     "prova": "node prove/tutto.mjs",
+    "prova:camera": "node prove/camera.mjs",
+    "schermo": "node strumenti/schermo.mjs",
+    "fogli": "node strumenti/fogli.mjs",
     "contenuti:apri": "node strumenti/contenuti.mjs apri",
     "contenuti:chiudi": "node strumenti/contenuti.mjs chiudi",
     "stampe": "node strumenti/stampe.mjs",
@@ -18,6 +21,8 @@
   "devDependencies": {
     "pdf-lib": "^1.17.1",
     "playwright-core": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4",
     "wrangler": "^4.176.1"
   }
 }

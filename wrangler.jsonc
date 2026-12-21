@@ -3,8 +3,10 @@
   "name": "motive",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/*", "!/css/*", "!/js/*", "!/img/*", "!/font/*", "!/tel/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/*", "!/css/*", "!/js/*", "!/img/*", "!/font/*", "!/tel/*", "!/co/voce/*", "!/co/corvo.webp"] },
   "d1_databases": [{ "binding": "DB", "database_name": "motive", "database_id": "c9ecedf4-bb0d-4a64-ba2d-9ee840789a04", "migrations_dir": "migrazioni" }],
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
   "ai": { "binding": "AI" },
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true, "traces": { "enabled": true } }
