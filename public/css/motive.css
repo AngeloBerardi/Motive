@@ -135,3 +135,7 @@ table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;v
 .oscura{--accento:#ff5a45;background:#0b0606}.oscura .tasto:not(.vuoto,.piccolo,.pericolo){background:#e8402c;color:#160403}.oscura .tasto:not(.vuoto,.piccolo,.pericolo):hover{background:#ff5a45}
 .oscura .caso-testa:after{background:linear-gradient(90deg,#0b0606 6%,rgba(11,6,6,.8) 42%,rgba(11,6,6,.1)),linear-gradient(0deg,#0b0606,transparent 35%)}.oscura .fondale{object-position:70% 40%}.oscura .caso-testa .sotto{color:#ffb6a8}
 .codicione{font:400 clamp(2.4rem,9vw,4rem)/1.1 Macchina,monospace;letter-spacing:.18em;color:var(--bianco)}
+/* Casi del motore */
+.copertina.blu{background:#101922}.copertina.blu .tasto{background:#f2c14e;color:#14100a}.copertina.blu:hover .tasto{background:#ffd672}.copertina.blu+.copertina{margin-top:2rem}
+.indagine{--accento:#f2c14e;background:#0b1016}.indagine .tasto:not(.vuoto,.piccolo,.pericolo){background:#f2c14e;color:#14100a}.indagine .tasto:not(.vuoto,.piccolo,.pericolo):hover{background:#ffd672}
+.indagine .caso-testa:after{background:linear-gradient(90deg,#0b1016 8%,rgba(11,16,22,.82) 45%,rgba(11,16,22,.05)),linear-gradient(0deg,#0b1016,transparent 35%)}.indagine .fondale{object-position:80% 50%}.indagine .caso-testa .sotto{color:#f7dc9a}

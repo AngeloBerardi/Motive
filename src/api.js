@@ -3,6 +3,7 @@ import { json, campo, id, adesso, Errore, freno, ip, intesta } from './lib/base.
 import { leggi, byte, PROVE } from './lib/contenuti.js';
 import { FASI, aperte, round, lettereAperte, FAM, invitatiDi, presente, tocca, permessoRegia, daInvito, daTelefono, schedaPer, statoTv } from './gioco/serata.js';
 import { rispondi, giornoIa } from './lib/ia.js';
+import { suona, ascolta } from './gioco/indagine.js';
 const corpo = async rq => { const t = await rq.text(); if (t.length > 900000) throw new Errore(413, 'Il contenuto è troppo grande.'); try { return JSON.parse(t || '{}'); } catch { throw new Errore(400, 'Richiesta non valida.'); } };
 const polso = s => ({ rev: s.rev, fase: s.fase, ora: adesso() });
 const pubblici = (B, I, fase) => B.personaggi.map(p => { const i = I.find(x => x.personaggio === p.id); return { id: p.id, nome: p.nome, cognome: p.cognome, fam: p.fam, ruolo: p.ruolo, motto: p.motto, legame: p.legame, pubblico: p.pubblico, vittima: fase >= 4 && p.tipo === 'vittima', giocatore: presente(i) ? i.nome : '', assente: !presente(i) }; });
@@ -13,7 +14,7 @@ const fasePubblica = (R, s) => { const f = R.fasi[s.fase]; return { n: s.fase, i
 const VERBALE = ['rebecca_chi', 'rebecca_arma', 'rebecca_traccia', 'rebecca_movente', 'alessio_chi', 'alessio_arma', 'alessio_traccia', 'alessio_movente', 'doppio', 'corvo', 'complice', 'altro'];
 
 async function invito(c, g, a, x) {
-  const { i, s } = await daInvito(c.env, g), DB = c.env.DB, post = c.rq.method === 'POST';
+  const { i, s } = await daInvito(c.env, g), DB = c.env.DB, post = c.rq.method === 'POST'; c.serata = s.id;
   if (!post && a === 'polso') return json(polso(s));
   if (s.chiusa && adesso() - s.chiusa > 30 * 864e5) throw new Errore(410, 'Questa serata è finita da più di un mese e la pagina è stata chiusa.');
   const B = await leggi(c.env, 'base'), io = B.personaggi.find(p => p.id === i.personaggio);
@@ -50,7 +51,7 @@ async function bachecaEVerbale(c, s, fam, autore, a, post) {
   throw new Errore(404, 'Azione non trovata.');
 }
 async function telefono(c, g, a, x) {
-  const { s, di, fam } = await daTelefono(c.env, g), r = round(s.fase), post = c.rq.method === 'POST';
+  const { s, di, fam } = await daTelefono(c.env, g), r = round(s.fase), post = c.rq.method === 'POST'; c.serata = s.id;
   if (post) return bachecaEVerbale(c, s, fam, `Telefono di ${di === 'rebecca' ? 'Rebecca' : 'Alessio'}`, a, true);
   if (a === 'stato') { const R = await leggi(c.env, 'regia'); return json({ ...polso(s), round: r, chiuso: s.fase > 10, pin: null, foto: !!s.foto, nome: di === 'rebecca' ? 'Rebecca' : 'Alessio', a: FAM[fam], faseInfo: fasePubblica(R, s) }); }
   if (!r) throw new Errore(423, 'Il telefono è ancora bloccato.');
@@ -70,7 +71,7 @@ async function prova(c, s, r, x) {
 async function tv(c, k, a) {
   if (!/^[A-Z0-9]{6}$/.test(k)) throw new Errore(404, 'Codice non trovato.');
   if (a === 'stato' && !c.rq.headers.get('X-Rev')) await freno(c.env, 'tv|' + ip(c.rq), 60, 600);
-  const s = await c.env.DB.prepare('SELECT * FROM serate WHERE tv_codice = ?').bind(k).first(); if (!s) throw new Errore(404, 'Codice non trovato.');
+  const s = await c.env.DB.prepare('SELECT * FROM serate WHERE tv_codice = ?').bind(k).first(); if (!s) throw new Errore(404, 'Codice non trovato.'); c.serata = s.id;
   const R = await leggi(c.env, 'regia'), t = statoTv(s);
   if (c.rq.method === 'POST' && a === 'codice') { await freno(c.env, 'tvcod|' + s.id, 60, 600); const d = await corpo(c.rq), ok = t.lettera === 12 && campo(d.codice, 8) === R.codici[2][1]; if (ok) await c.env.DB.batch([c.env.DB.prepare('UPDATE serate SET tv = ?, rev = rev + 1 WHERE id = ?').bind(JSON.stringify({ lettera: 12, aperta: true }), s.id)]); return json({ ok }); }
   if (a !== 'stato') throw new Errore(404, 'Non trovato.');
@@ -79,7 +80,7 @@ async function tv(c, k, a) {
   return json({ ...polso(s), titolo: s.titolo, faseInfo: fasePubblica(R, s), lettera, annuncio: (await annunci(c.env, s.id, 'x'))[0] || null });
 }
 async function regia(c, sid, a, x) {
-  const s = await permessoRegia(c.env, c.rq, c.utente, sid), DB = c.env.DB, post = c.rq.method === 'POST';
+  const s = await permessoRegia(c.env, c.rq, c.utente, sid), DB = c.env.DB, post = c.rq.method === 'POST'; c.serata = s.id;
   if (!post && a === 'polso') return json(polso(s));
   const [R, B] = await Promise.all([leggi(c.env, 'regia'), leggi(c.env, 'base')]);
   if (!post && a === 'stato') {
@@ -108,14 +109,24 @@ async function regia(c, sid, a, x) {
   if (a === 'assistente') {
     const t = campo(d.testo, 600); if (t.length < 2) throw new Errore(422, 'Scrivi una domanda.'); await freno(c.env, 'ia|' + sid, 60, 3600);
     const [I, st] = await Promise.all([invitatiDi(c.env, sid), DB.prepare('SELECT chi, testo FROM dialoghi WHERE serata = ? ORDER BY creato DESC LIMIT 6').bind(sid).all()]);
-    const r = await rispondi(c.env, { R, base: B, s, fase: R.fasi[s.fase], invitati: I, spoiler: !!s.spoiler || s.fase >= 10 }, st.results.reverse(), t), ora = adesso(), g = giornoIa();
+    const [bm, bc, vm, vc, an] = await Promise.all([voci(c.env, sid, 'M'), voci(c.env, sid, 'C'), verbale(c.env, sid, 'M'), verbale(c.env, sid, 'C'), DB.prepare('SELECT a, testo, creato FROM annunci WHERE serata = ? ORDER BY creato').bind(sid).all()]);
+    const r = await rispondi(c.env, { R, base: B, s, fase: R.fasi[s.fase], invitati: I, spoiler: !!s.spoiler || s.fase >= 10, bacheche: { M: bm, C: bc }, verbali: { M: vm, C: vc }, annunci: an.results, ora: adesso() }, st.results.reverse(), t), ora = adesso(), g = giornoIa();
     await DB.batch([DB.prepare('INSERT INTO dialoghi VALUES (?, ?, ?, ?, NULL, ?)').bind(id(), sid, 'regia', t, ora), DB.prepare('INSERT INTO dialoghi VALUES (?, ?, ?, ?, ?, ?)').bind(id(), sid, 'assistente', r.testo, r.azione ? JSON.stringify(r.azione) : null, ora + 1), DB.prepare('INSERT INTO uso_ia VALUES (?1, 1, ?2) ON CONFLICT(giorno) DO UPDATE SET domande = domande + 1, locali = locali + ?2').bind(g, r.fonte === 'manuale' ? 1 : 0)]);
     return json({ testo: r.testo, azione: r.azione, fonte: r.fonte });
   }
   throw new Errore(404, 'Azione non trovata.');
 }
-export async function api(c, p) {
-  const [chi, k, a, x] = p;
+async function smista(c, [chi, k, a, x]) {
   if (chi === 'i') return invito(c, k, a, x); if (chi === 't') return telefono(c, k, a, x); if (chi === 'tv') return tv(c, k, a); if (chi === 'regia') return regia(c, k, a, x);
   throw new Errore(404, 'Non trovato.');
+}
+// Collegamento che avvisa quando la serata cambia: chi può leggere una pagina può anche ascoltarla
+async function campanello(c, [, chi, k]) {
+  if (c.rq.headers.get('Upgrade') !== 'websocket') throw new Errore(426, 'Serve un collegamento in tempo reale.'); if (c.rq.headers.get('Origin') !== c.url.origin) throw new Errore(403, 'Richiesta rifiutata.');
+  let s; if (chi === 'i') s = (await daInvito(c.env, k)).s; else if (chi === 't') s = (await daTelefono(c.env, k)).s; else if (chi === 'regia') s = await permessoRegia(c.env, c.rq, c.utente, k); else if (chi === 'tv' && /^[A-Z0-9]{6}$/.test(k)) { await freno(c.env, 'tv|' + ip(c.rq), 60, 600); s = await c.env.DB.prepare('SELECT id FROM serate WHERE tv_codice = ?').bind(k).first(); }
+  if (!s) throw new Errore(404, 'Serata non trovata.'); return ascolta(c, s.id);
+}
+export async function api(c, p) {
+  if (p[0] === 'campanello') return campanello(c, p);
+  const r = await smista(c, p); if (c.rq.method === 'POST' && r.ok) suona(c, c.serata); return r;
 }

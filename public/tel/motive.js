@@ -12,7 +12,11 @@
     if (S.round < st.round) SYS.impostaRound(st.round);
     const aspetta = setInterval(() => { if (!S.sbloccato) return; clearInterval(aspetta); if (S.viste.dritta) return; S.viste.dritta = 1; SYS.save(); setTimeout(() => SYS.toast('Tieni premuto un messaggio o una foto per mandarlo in bacheca'), 900); }, 800);
   }
+  // Il campanello avvisa quando cambia qualcosa; se manca, si torna a chiedere ogni cinque secondi
+  let orologio, suona = false, prove = 0;
+  (function ascolta() { let w; try { w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/campanello/t/${document.body.dataset.gettone}`); } catch { return; } const b = setInterval(() => w.readyState === 1 && w.send('ping'), 30000); w.onopen = () => { suona = true; prove = 0; }; w.onmessage = e => { if (e.data === 'nuovo') giro(); }; w.onclose = () => { suona = false; clearInterval(b); if (prove < 8) setTimeout(ascolta, Math.min(60000, 2000 * 2 ** prove++)); }; })();
   async function giro() {
+    clearTimeout(orologio);
     try {
       st = await via('stato'); $('.rete')?.remove();
       if (st.round < S.round || (!st.round && acceso)) { localStorage.removeItem(K); if (acceso) return location.reload(); }
@@ -24,7 +28,7 @@
       if (e.stato === 404 || e.stato === 410) return fermo('block', 'Telefono non disponibile', esc(e.message));
       if (!acceso) fermo('wifi_off', 'Nessuna connessione', 'Riprovo tra qualche secondo.'); else if (!$('.rete')) $('#device').append(h('<div class="rete">Connessione assente. Le app funzionano, la bacheca no.</div>'));
     }
-    setTimeout(giro, 5000);
+    clearTimeout(orologio); orologio = setTimeout(giro, suona ? 60000 : 5000);
   }
   /* ---------- pressione lunga: manda alla bacheca ---------- */
   const pulito = e => { const c = e.cloneNode(true); c.querySelectorAll('.sym,.tm,.who,.fwd,button,.r').forEach(x => x.remove()); return c.innerText?.trim() || c.textContent.replace(/\s+/g, ' ').trim(); };

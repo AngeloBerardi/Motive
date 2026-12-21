@@ -4,7 +4,8 @@ import { sito, schermo } from './telaio.js';
 import { haLicenza } from './cliente.js';
 import { byte } from '../lib/contenuti.js';
 import { CASI, visibile } from './pubbliche.js';
-const CO = CASI['camera-oscura'], sala = (env, x) => env.SALA.get(env.SALA.idFromName(x));
+import * as N from './indagini.js';
+const CO = CASI['camera-oscura'], sala = (env, p) => { const d = p.prodotto === 'camera-oscura' ? env.SALA : env.INDAGINE; return d.get(d.idFromName(p.id)); }, delMotore = p => CASI[p.prodotto]?.motore && CASI[p.prodotto];
 const daCodice = (env, k) => env.DB.prepare('SELECT * FROM partite WHERE codice = ?').bind(k).first();
 const daGettone = (env, g) => env.DB.prepare('SELECT * FROM partite WHERE gettone = ?').bind(g).first();
 export const eCodicePartita = async (env, k) => !!await daCodice(env, k);
@@ -20,21 +21,23 @@ export async function caso(c) {
 }
 const riga = p => { const e = p.esito && JSON.parse(p.esito); return html`<li><a href="/partite/${p.id}"><b>${p.squadra}</b><span>${dataOra(p.creato)}${e ? `. ${e.titolo}, ${e.punti} punti` : ''}</span></a><span class="etichetta">${e ? (e.risolto ? 'Risolto' : 'Finita') : p.iniziata ? 'In corso' : 'Da giocare'}</span></li>`; };
 export async function materiali(c, e) {
-  const P = (await c.env.DB.prepare('SELECT * FROM partite WHERE utente = ? ORDER BY creato DESC LIMIT 40').bind(c.utente.id).all()).results;
+  const P = (await c.env.DB.prepare("SELECT * FROM partite WHERE utente = ? AND prodotto = 'camera-oscura' ORDER BY creato DESC LIMIT 40").bind(c.utente.id).all()).results;
   return sito(c, { titolo: CO.titolo, stato: e ? 422 : 200, classe: 'oscura', corpo: html`<section class="largo"><h1>Camera oscura</h1><p class="guida">Stampate i fogli senza leggerli, poi create la partita.</p>${e && html`<p class="avviso no" role="alert">${e}</p>`}
 <div class="due"><div><h2>1. I fogli</h2><p>Otto pagine A4, solo fronte, in bianco e nero. Stampate al 100%, senza «adatta alla pagina»: due fogli devono combaciare tra loro.</p><div class="azioni"><a class="tasto" href="/libreria/camera-oscura/scarica/camera-oscura.pdf" download>Scarica gli otto fogli</a></div></div>
 <div><h2>2. La partita</h2><form method="post" action="/partite" class="modulo"><label>Nome della squadra<input name="squadra" maxlength="40" placeholder="Gli insonni" required></label><button class="tasto">Crea la partita</button></form></div></div>${P.length ? html`<h2>Le vostre partite</h2><ul class="elenco serate">${P.map(riga)}</ul>` : ''}</section>` });
 }
 export async function crea(c) {
-  await haLicenza(c, CO.id); const squadra = campo((await c.rq.formData()).get('squadra'), 40); if (!squadra) return materiali(c, 'Scrivi il nome della squadra.');
-  if ((await c.env.DB.prepare('SELECT COUNT(*) AS n FROM partite WHERE utente = ?').bind(c.utente.id).first()).n >= 40) return materiali(c, 'Hai raggiunto il massimo di 40 partite. Elimina quelle vecchie per crearne altre.');
-  const p = { id: id(), squadra, codice: codice(6), gettone: gettone(24), creato: adesso() };
+  const f = await c.rq.formData(), squadra = campo(f.get('squadra'), 40), K = f.get('caso') ? Object.hasOwn(CASI, f.get('caso')) && CASI[f.get('caso')] : CO; if (!K || !(K.motore || K === CO)) throw new Errore(404, 'Caso non trovato.');
+  await haLicenza(c, K.id); const torna = e => K.motore ? N.materiali(c, K, e) : materiali(c, e); if (!squadra) return torna('Scrivi il nome della squadra.');
+  if ((await c.env.DB.prepare('SELECT COUNT(*) AS n FROM partite WHERE utente = ?').bind(c.utente.id).first()).n >= 40) return torna('Hai raggiunto il massimo di 40 partite. Elimina quelle vecchie per crearne altre.');
+  if (K.motore) return N.crea(c, K, squadra, sala);
+  const p = { id: id(), prodotto: CO.id, squadra, codice: codice(6), gettone: gettone(24), creato: adesso() };
   await c.env.DB.prepare('INSERT INTO partite (id, utente, prodotto, squadra, codice, gettone, creato) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(p.id, c.utente.id, CO.id, p.squadra, p.codice, p.gettone, p.creato).run();
-  await sala(c.env, p.id).prepara(p); return vai('/partite/' + p.id);
+  await sala(c.env, p).prepara(p); return vai('/partite/' + p.id);
 }
 const mia = async (c, x) => { const p = await c.env.DB.prepare('SELECT * FROM partite WHERE id = ? AND utente = ?').bind(x, c.utente.id).first(); if (!p) throw new Errore(404, 'Partita non trovata.'); return p; };
 export async function partita(c, x) {
-  const p = await mia(c, x), e = p.esito && JSON.parse(p.esito), host = c.url.host;
+  const p = await mia(c, x), e = p.esito && JSON.parse(p.esito), host = c.url.host; if (delMotore(p)) return N.partita(c, delMotore(p), p, e);
   return sito(c, { titolo: p.squadra, js: ['copia'], classe: 'oscura', corpo: html`<section class="largo"><h1>${p.squadra}</h1>${e ? html`<p class="guida">${e.titolo}. ${e.punti} punti in ${e.minuti} minuti.</p>` : html`<p class="guida">Tutto pronto in tre mosse.</p>`}
 <ol class="passi"><li><h2>Fogli sul tavolo</h2><p>Gli otto fogli a faccia in giù, in ordine, il numero 1 in cima. Una penna vicino. <a href="/libreria/camera-oscura/scarica/camera-oscura.pdf" download>Scarica i fogli</a></p></li>
 <li><h2>Schermo acceso</h2><p>Sulla TV apri <b>${host}/tv</b> e scrivi questo codice.</p><p class="codicione">${p.codice}</p><p>Se la TV non ha un browser, collega un computer con il cavo HDMI e apri lo schermo da qui.</p><div class="azioni"><a class="tasto" href="/co/tv/${p.codice}" target="_blank">Apri lo schermo qui</a></div></li>
@@ -43,13 +46,13 @@ export async function partita(c, x) {
 }
 export async function azione(c, x, a) {
   const p = await mia(c, x);
-  if (a === 'ricomincia') { await c.env.DB.prepare('UPDATE partite SET iniziata = NULL, finita = NULL, esito = NULL WHERE id = ?').bind(p.id).run(); await sala(c.env, p.id).prepara({ id: p.id, squadra: p.squadra, codice: p.codice, gettone: p.gettone, creato: p.creato }); return vai(`/partite/${p.id}?ok=salvato`); }
-  if (a === 'elimina') { await sala(c.env, p.id).cancella(); await c.env.DB.prepare('DELETE FROM partite WHERE id = ?').bind(p.id).run(); return vai('/libreria/camera-oscura?ok=partitavia'); }
+  if (a === 'ricomincia') { await c.env.DB.prepare('UPDATE partite SET iniziata = NULL, finita = NULL, esito = NULL WHERE id = ?').bind(p.id).run(); await sala(c.env, p).prepara({ id: p.id, caso: p.prodotto, squadra: p.squadra, codice: p.codice, gettone: p.gettone, creato: p.creato }); return vai(`/partite/${p.id}?ok=salvato`); }
+  if (a === 'elimina') { await sala(c.env, p).cancella(); await c.env.DB.prepare('DELETE FROM partite WHERE id = ?').bind(p.id).run(); return vai(`/libreria/${p.prodotto}?ok=partitavia`); }
   throw new Errore(404, 'Azione non trovata.');
 }
 const guscio = (c, o) => schermo(c, { css: ['co'], corpo: html`<div id="app"></div><noscript>Per giocare serve JavaScript.</noscript>`, ...o });
-export async function tv(c, k) { if (!await daCodice(c.env, k)) throw new Errore(404, 'Questa partita non esiste più. Controlla il codice.'); return guscio(c, { titolo: 'Camera oscura', js: ['co-schermo'], css: ['co-schermo'], classe: 'co-tv', dati: k }); }
-export async function telefono(c, g) { if (!await daGettone(c.env, g)) throw new Errore(404, 'Questa partita non esiste più. Inquadra di nuovo il quadrato sullo schermo.'); return guscio(c, { titolo: 'Camera oscura', js: ['co-tel'], classe: 'co-tel', dati: g }); }
+export async function tv(c, k) { const p = await daCodice(c.env, k); if (!p) throw new Errore(404, 'Questa partita non esiste più. Controlla il codice.'); if (delMotore(p)) return N.tv(c, delMotore(p), k); return guscio(c, { titolo: 'Camera oscura', js: ['co-schermo'], css: ['co-schermo'], classe: 'co-tv', dati: k }); }
+export async function telefono(c, g) { const p = await daGettone(c.env, g); if (!p) throw new Errore(404, 'Questa partita non esiste più. Inquadra di nuovo il quadrato sullo schermo.'); if (delMotore(p)) return N.telefono(c, delMotore(p), g); return guscio(c, { titolo: 'Camera oscura', js: ['co-tel'], classe: 'co-tel', dati: g }); }
 // Pagina aperta inquadrando il codice del foglio: lo riporta alla partita aperta su questo telefono
 export const quadrato = (c, x) => guscio(c, { titolo: 'Camera oscura', js: ['co-quadrato'], classe: 'co-tel', dati: campo(x, 40) });
 export async function presa(c) {
@@ -58,12 +61,12 @@ export async function presa(c) {
   const k = c.url.searchParams.get('k'), g = c.url.searchParams.get('g'), p = k ? await daCodice(c.env, k) : g ? await daGettone(c.env, g) : null;
   if (!p) { await freno(c.env, 'presa|' + ip(c.rq), 30, 600); throw new Errore(404, 'Partita non trovata.'); }
   const h = new Headers(c.rq.headers); h.set('X-Ruolo', k ? 'tv' : 'tel'); h.delete('Cookie');
-  return sala(c.env, p.id).fetch(new Request(c.rq, { headers: h }));
+  return sala(c.env, p).fetch(new Request(c.rq, { headers: h }));
 }
 export async function immagine(c, n) {
   const k = c.url.searchParams.get('k'), g = c.url.searchParams.get('g'), p = k ? await daCodice(c.env, k) : g ? await daGettone(c.env, g) : null;
-  if (!p || !/^[a-z0-9-]{3,20}$/.test(n)) throw new Errore(404, 'Immagine non trovata.');
-  if (!await sala(c.env, p.id).puo(n)) throw new Errore(423, 'Questa immagine si apre più avanti.');
+  if (!p || p.prodotto !== CO.id || !/^[a-z0-9-]{3,20}$/.test(n)) throw new Errore(404, 'Immagine non trovata.');
+  if (!await sala(c.env, p).puo(n)) throw new Errore(423, 'Questa immagine si apre più avanti.');
   return new Response(await byte(c.env, `co/img/${n}.webp`), { headers: intesta({ 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }) });
 }
 export { data, euro };

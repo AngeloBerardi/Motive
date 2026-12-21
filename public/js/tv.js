@@ -16,4 +16,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-c]')
 document.addEventListener('keydown', e => { if (!$('.tv-codice')) return; if (/^\d$/.test(e.key)) { cod = (cod + e.key).slice(0, 4); mostra(); } if (e.key === 'Backspace') { cod = ''; mostra(); } });
 async function carica() { const r = await chiedi(`tv/${k}/stato`, undefined, D ? { 'X-Rev': String(D.rev) } : {}); scarto = Date.now() - r.ora; if (r.faseInfo) D = r; disegna(); }
 setInterval(() => { const c = $('.conto'); if (!c || !D) return; const r = D.faseInfo.da + D.faseInfo.min * 60000 - (Date.now() - scarto); c.textContent = r > 0 ? mm(r / 1000) : 'Tempo scaduto'; c.classList.toggle('poco', r < 300000); }, 500);
-try { await carica(); restaAcceso(); segui(carica, () => 5000); } catch (e) { finito(e.message); }
+try { await carica(); restaAcceso(); segui(carica, () => 5000, 'tv/' + k); } catch (e) { finito(e.message); }

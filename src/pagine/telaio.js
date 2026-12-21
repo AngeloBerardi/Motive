@@ -1,5 +1,5 @@
 import { html, pagina, crudo } from '../lib/base.js';
-export const V = '2';
+export const V = '3';
 const testa = (t, d, o = {}) => html`<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${t}</title>${d && html`<meta name="description" content="${d}">`}${o.pubblica ? html`<link rel="canonical" href="${o.url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Motive"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:url" content="${o.url}"><meta property="og:image" content="${o.origine}/img/social.jpg"><meta name="twitter:card" content="summary_large_image">` : html`<meta name="robots" content="noindex, nofollow">`}
 <meta name="theme-color" content="#060708"><link rel="icon" href="/img/icona-32.png" sizes="32x32"><link rel="icon" href="/img/icona-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/img/icona-180.png"><link rel="manifest" href="/manifest.webmanifest">
@@ -17,5 +17,5 @@ export function sito(c, { titolo, descrizione, corpo, stato = 200, js = [], css 
   return pagina(html`${testa(titolo === 'Motive' ? 'Motive. Gialli da giocare in casa' : `${titolo} · Motive`, descrizione, { js: ['sito', ...js], css, pubblica, url: c.url.origin + c.url.pathname, origine: c.url.origin })}<body class="${classe}"><a class="salta" href="#contenuto">Vai al contenuto</a>${barra(c)}<main id="contenuto">${a && html`<div class="largo"><p class="avviso ok" role="status">${a}</p></div>`}${corpo}</main>${piede}</body></html>`.t, stato);
 }
 // Pagine a tutto schermo del gioco: niente menu del sito
-export const schermo = (c, { titolo, js = [], css = [], corpo, classe = '', dati }) => pagina(html`${testa(`${titolo} · Motive`, '', { js, css })}<body class="${classe}" ${dati ? html`data-gettone="${dati}"` : ''}>${corpo}</body></html>`.t);
+export const schermo = (c, { titolo, js = [], css = [], corpo, classe = '', dati, testate = {} }) => pagina(html`${testa(`${titolo} · Motive`, '', { js, css })}<body class="${classe}" ${dati ? html`data-gettone="${dati}"` : ''}>${corpo}</body></html>`.t, 200, testate);
 export const errore = (c, stato, msg) => sito(c, { titolo: stato === 404 ? 'Pagina non trovata' : 'Qualcosa non va', stato, corpo: html`<section class="largo stretto vuoto"><img src="/img/corvo.webp" alt="" width="151" height="135"><h1>${stato === 404 ? 'Qui non c’è nessuna prova' : stato === 429 ? 'Un momento' : 'Qualcosa non va'}</h1><p>${msg}</p><p><a class="tasto" href="${stato === 401 ? '/accedi?poi=' + encodeURIComponent(c.url.pathname) : '/'}">${stato === 401 ? 'Accedi' : 'Torna alla pagina iniziale'}</a></p></section>` });

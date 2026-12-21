@@ -9,6 +9,9 @@ import * as K from './pagine/gioco.js';
 import * as O from './pagine/partite.js';
 import { api } from './api.js';
 export { Sala } from './gioco/sala.js';
+export { Indagine, Campanello } from './gioco/indagine.js';
+import { suona } from './gioco/indagine.js';
+import * as N from './pagine/indagini.js';
 const STATICHE = /^\/(css|js|img|font|tel|co\/voce|co\/corvo)\//;
 const PUBBLICHE = ['/', '/casi/murder-at-christmas', '/casi/camera-oscura', '/come-funziona', '/domande', '/assistenza', '/privacy', '/condizioni'];
 // Ogni rotta: metodo, percorso, livello (0 chiunque, 1 cliente, 2 gestione), funzione
@@ -18,7 +21,7 @@ const R = [
   ['GET', '/conto', 1, c => C.conto(c)], ['GET', '/conto/dati.json', 1, C.datiMiei], ['POST', '/conto/:a', 1, C.contoAzione],
   ['GET', '/acquista/:p', 1, (c, p) => L.acquista(c, p)], ['POST', '/acquista/:p', 1, L.acquistaInvia], ['GET', '/ordini/:o', 1, L.ordine], ['GET', '/libreria', 1, L.libreria], ['GET', '/libreria/:p', 1, L.materiali], ['GET', '/libreria/:p/scarica/:f', 1, L.scarica],
   ['GET', '/serate/nuova', 1, c => L.nuovaSerata(c)], ['POST', '/serate/nuova', 1, L.nuovaSerataInvia], ['GET', '/serate/:s', 1, L.serata], ['POST', '/serate/:s/:a', 1, L.serataAzione], ['POST', '/serate/:s/:a/:x', 1, L.serataAzione],
-  ['GET', '/casi/camera-oscura', 0, O.caso], ['POST', '/partite', 1, O.crea], ['GET', '/partite/:p', 1, O.partita], ['POST', '/partite/:p/:a', 1, O.azione], ['GET', '/co/tv/:k', 0, O.tv], ['GET', '/co/t/:g', 0, O.telefono], ['GET', '/co/x/:x', 0, O.quadrato],
+  ['GET', '/casi/camera-oscura', 0, O.caso], ['GET', '/casi/:p', 0, (c, p) => { const k = Object.hasOwn(P.CASI, p) && P.CASI[p]; if (!k?.motore) throw new Errore(404, 'Questo caso non esiste.'); return N.caso(c, k); }], ['POST', '/partite', 1, O.crea], ['GET', '/partite/:p', 1, O.partita], ['POST', '/partite/:p/:a', 1, O.azione], ['GET', '/co/tv/:k', 0, O.tv], ['GET', '/co/t/:g', 0, O.telefono], ['GET', '/co/x/:x', 0, O.quadrato],
   ['GET', '/regia/:s', 0, K.regia], ['GET', '/i/:g', 0, K.ospite], ['GET', '/i/:g/regia', 0, K.coregia], ['GET', '/telefono/:g', 0, K.telefono], ['GET', '/tv', 0, c => K.tvCodice(c)], ['POST', '/tv', 0, K.tvCodiceInvia], ['GET', '/tv/:k', 0, K.tv],
   ['GET', '/gestione/attiva', 0, c => G.attiva(c)], ['POST', '/gestione/attiva', 0, G.attivaInvia], ['GET', '/gestione', 2, c => G.gestione(c)], ['GET', '/gestione/ordini.csv', 2, G.ordiniCsv], ['GET', '/gestione/:v', 2, G.gestione], ['GET', '/gestione/:v/:x', 2, G.gestione], ['POST', '/gestione/:v', 2, G.gestioneInvia], ['POST', '/gestione/:v/:x', 2, G.gestioneInvia],
 ].map(([m, p, l, f]) => ({ m, l, f, rx: new RegExp('^' + p.replace(/\./g, '\\.').replace(/:\w+/g, '([^/]+)') + '$') }));
@@ -29,7 +32,7 @@ async function servi(c) {
   if (via === '/manifest.webmanifest') return json({ name: 'Motive', short_name: 'Motive', start_url: '/libreria', display: 'standalone', background_color: '#060708', theme_color: '#060708', lang: 'it', icons: [192, 512].map(n => ({ src: `/img/icona-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any maskable' })) }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' });
   if (via === '/favicon.ico') return env.ASSETS.fetch(new Request(url.origin + '/img/icona-32.png'));
   if (via === '/robots.txt') return new Response(`User-agent: *\nDisallow: /i/\nDisallow: /regia/\nDisallow: /telefono/\nDisallow: /tv/\nDisallow: /co/\nDisallow: /partite\nDisallow: /gestione\nDisallow: /libreria\nDisallow: /serate\nDisallow: /conto\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-  if (via === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${PUBBLICHE.map(p => `<url><loc>${url.origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  if (via === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PUBBLICHE, ...await P.pubblicati(c)].map(p => `<url><loc>${url.origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   if (via === '/api/co/ws') return O.presa(c);
   if (via.startsWith('/api/co/img/')) return O.immagine(c, via.slice(12));
   if (!['GET', 'HEAD', 'POST'].includes(rq.method)) throw new Errore(405, 'Metodo non consentito.');
@@ -42,7 +45,7 @@ async function servi(c) {
     if (r.m !== m) continue; const x = r.rx.exec(via); if (!x) continue;
     if (r.l && !c.utente) return m === 'GET' ? vai('/accedi?poi=' + encodeURIComponent(via + url.search)) : vai('/accedi');
     if (r.l === 2 && c.utente.ruolo !== 'admin') throw new Errore(404, 'Questa pagina non esiste.');
-    return r.f(c, ...x.slice(1).map(decodeURIComponent));
+    const esito = await r.f(c, ...x.slice(1).map(decodeURIComponent)); if (m === 'POST') { const z = /^\/serate\/([a-z0-9]{16})\//.exec(via); if (z) suona(c, z[1]); } return esito;
   }
   throw new Errore(404, 'Questa pagina non esiste, o è stata spostata.');
 }

@@ -1,0 +1,26 @@
+{
+  "id": "ID-DEL-CASO",
+  "titolo": "TITOLO DEL CASO",
+  "sotto": "Una riga che incuriosisce",
+  "giocatori": "2-4",
+  "durata": 20,
+  "eta": "14+",
+  "tema": { "fondo": "#0b1016", "luce": "#f2c14e", "tinta": "#1c2a36" },
+  "presenta": { "descrizione": "Una frase per chi ancora non lo conosce.", "guida": "Due frasi che fanno venire voglia di cominciare.", "blocchi": [["Un punto forte", "Raccontalo con parole semplici."]], "avvertenze": "Di che cosa parla la storia, e che cosa serve sapere prima." },
+  "occorrente": ["Un bicchiere d’acqua", "Un tavolo"],
+  "apertura": ["Buonasera, {squadra}.", "Stasera è {giorno}, sono le {ora}. Alle dieci qualcuno ha rotto un vaso."],
+  "tappe": [{ "id": "inizio", "t": "Il vaso", "testo": "Guardatevi intorno.", "dice": "Cominciamo." }],
+  "prove": {
+    "cocci": { "t": "I cocci", "dove": "Sul tappeto", "forma": "appunto", "testo": "Il vaso è caduto alle 22:00. Sul bordo c’è un pelo rosso." },
+    "gatta": { "t": "La gatta", "dove": "Sotto il divano", "forma": "voce", "testo": "«È rossa, e alle 22:00 era in salotto.»" }
+  },
+  "passi": {
+    "ora": { "tipo": "numero", "t": "A che ora", "stima": 5, "testo": "A che ora è caduto il vaso? Scrivete solo l’ora.", "risposta": "22", "aiuti": ["Ascoltate di nuovo l’apertura.", "Era sera, dopo cena.", "Erano le dieci: scrivete 22."], "da": { "prove": ["cocci"], "dice": "Esatto." } },
+    "passo": { "tipo": "misura", "t": "Dal divano al vaso", "stima": 4, "salva": "passo", "min": 2, "max": 60, "tipico": 6, "se": { "passi": ["ora"] }, "testo": "Quanto ci mettete dal divano al tavolo? Camminate piano.", "aiuti": ["Uno cammina, uno tiene il tempo.", "Partite seduti.", "Se non potete, premete «Non possiamo farlo»."], "da": { "prove": ["gatta"], "dice": "Voi {misura:passo} secondi. Lei un salto." } }
+  },
+  "accusa": { "se": { "passi": ["passo"] }, "dice": "Un nome.", "domande": [{ "id": "chi", "t": "Chi è stato", "opzioni": [["nonno", "Il nonno"], ["gatta", "La gatta"]], "giusta": "gatta", "serve": ["cocci", "gatta"] }] },
+  "titoli": [[80, "Occhio di gatto"], [0, "Apprendisti"]],
+  "finale": ["La gatta voleva solo dormire nel vaso."],
+  "cronologia": [["22:00", "gatta", "salotto", "Fa cadere il vaso"]],
+  "segreti": ["è stata la gatta"]
+}

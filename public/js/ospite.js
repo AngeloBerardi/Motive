@@ -71,4 +71,4 @@ document.addEventListener('submit', async e => {
   if ('verbale' in f.dataset) { const inv = b?.value === 'invia'; if (inv && !confirm('Consegnare il verbale? Dopo non si può più cambiare.')) { b.disabled = false; return; } delete d.come; ok = await prova(() => chiedi(`i/${g}/verbale`, { dati: d, invia: inv }), inv ? 'Verbale consegnato.' : 'Bozza salvata.'); }
   if (b) b.disabled = false; if (ok) { document.activeElement?.blur(); await carica(true).catch(x => dillo(x.message, true)); disegna(true); }
 });
-try { await carica(); segui(async () => { const p = await chiedi(`i/${g}/polso`); if (p.rev !== D.rev) { const f = D.faseInfo.n; await carica(true); if (D.faseInfo.n > f && !coperta) dillo(`Si passa a: ${D.faseInfo.t}`); } }, () => D.faseInfo.n < 2 || D.faseInfo.n > 10 ? 60000 : 12000); } catch (e) { finito(e.message); }
+try { await carica(); segui(async () => { const p = await chiedi(`i/${g}/polso`); if (p.rev !== D.rev) { const f = D.faseInfo.n; await carica(true); if (D.faseInfo.n > f && !coperta) dillo(`Si passa a: ${D.faseInfo.t}`); } }, () => D.faseInfo.n < 2 || D.faseInfo.n > 10 ? 60000 : 12000, 'i/' + g); } catch (e) { finito(e.message); }

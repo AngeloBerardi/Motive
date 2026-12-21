@@ -1,0 +1,33 @@
+{
+ "chi-abitava-qui": {
+  "id": "chi-abitava-qui",
+  "titolo": "Chi abitava qui",
+  "sotto": "La casa di Teresa",
+  "giocatori": "2-5",
+  "durata": "55 minuti",
+  "eta": "14+",
+  "preparazione": "5 minuti",
+  "img": "/img/chi-abitava-qui.webp",
+  "presenta": {
+   "descrizione": "Un giallo ambientato a casa vostra, con i vostri oggetti. Da 2 a 5 persone, un telefono, niente da stampare.",
+   "guida": "Dieci anni fa, proprio stasera, una donna è morta in cucina. Per un’ora la sua casa è la vostra: le sue porte, i suoi muri, i suoi libri.",
+   "blocchi": [
+    [
+     "La scena è casa vostra",
+     "Non dovete immaginare un appartamento: ci siete dentro. Camminerete dove camminava lei, busserete sui muri, prenderete un libro dai vostri scaffali e scoprirete perché proprio quello."
+    ],
+    [
+     "Le prove si fanno sul serio",
+     "Un testimone dice di aver visto una cosa. Potete credergli, oppure rifare la scena con quello che avete in casa e vedere se torna."
+    ]
+   ],
+   "avvertenze": "La storia parla di una morte in casa, senza scene esplicite. Si gioca a luci basse, ma camminate con prudenza. Il microfono serve solo a misurare il silenzio: non registra niente, e potete farne a meno."
+  },
+  "occorrente": [
+   "Un libro qualsiasi con il codice a barre sul retro",
+   "Un bicchiere trasparente e liscio, pieno d’acqua",
+   "Uno specchio, va bene quello del bagno",
+   "Un tavolo su cui bussare"
+  ]
+ }
+}

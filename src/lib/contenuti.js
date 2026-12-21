@@ -17,3 +17,14 @@ export async function leggi(env, nome) {
 }
 // Quale round serve per vedere una prova
 export const PROVE = { 'a-greg-giallo': 1, 'a-greg-orologio': 1, 'r-ire-braccialetto': 1, 'r-regali-ire': 1, 'x-nomi': 1, 'a-incendio': 2, 'a-scatola': 2, 'a-incendio2': 3, 'r-auto': 3, 'calici-1': 1, 'calici-2': 2, 'calici-3': 3 };
+
+// I casi del motore stanno in /n/, un file per caso, con una chiave loro: CASI_KEY. Così ogni gruppo di contenuti ha la sua.
+let chiaveCasi = null, casiDa = null; const casi = new Map();
+export async function leggiCaso(env, caso) {
+  if (!env.CASI_KEY) throw new Errore(503, 'Questo caso non è ancora attivo su questo sito.');
+  if (casiDa !== env.CASI_KEY) { chiaveCasi = await crypto.subtle.importKey('raw', Uint8Array.from(atob(env.CASI_KEY.trim()), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); casiDa = env.CASI_KEY; casi.clear(); }
+  if (casi.has(caso)) return casi.get(caso);
+  const r = await env.ASSETS.fetch(new Request(`https://contenuti.interno/n/${encodeURIComponent(caso)}.bin`)); if (!r.ok) throw new Errore(404, 'Caso non trovato.'); const b = await r.arrayBuffer();
+  let t; try { t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(caso) }, chiaveCasi, b.slice(12)); } catch { throw new Errore(503, 'Il caso non si apre: la chiave del sito non è quella giusta.'); }
+  const C = JSON.parse(new TextDecoder().decode(t)); casi.set(caso, C); return C;
+}

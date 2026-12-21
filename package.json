@@ -13,6 +13,9 @@
     "contenuti:apri": "node strumenti/contenuti.mjs apri",
     "contenuti:chiudi": "node strumenti/contenuti.mjs chiudi",
     "stampe": "node strumenti/stampe.mjs",
+    "caso": "node strumenti/caso.mjs",
+    "prova:motore": "node --test prove/motore.test.mjs",
+    "prova:indagine": "node prove/indagine.mjs",
     "pubblica": "node strumenti/pubblica.mjs"
   },
   "engines": {

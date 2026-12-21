@@ -2,6 +2,7 @@ import { html, campo, id, adesso, vai, Errore, data, euro, giornoLungo, gettone,
 import { sito } from './telaio.js';
 import { CASO, casoDi } from './pubbliche.js';
 import * as O from './partite.js';
+import * as N from './indagini.js';
 import { byte, leggi } from '../lib/contenuti.js';
 import { crea, invitatiDi, presente, tocca, FASI, FAM } from '../gioco/serata.js';
 export const MATERIALI = [
@@ -10,7 +11,7 @@ export const MATERIALI = [
   ['Copia su carta, se manca la rete', [['10-schede-e-buste', 'Schede e buste dei personaggi', 'Tutto quello che gli invitati leggono sul telefono.', 'contiene la soluzione'], ['11-fascicolo-dei-telefoni', 'Fascicolo dei telefoni', 'Le prove indispensabili dei due telefoni, divise per round.', '']]],
   ['Alla fine', [['12-soluzione', 'Soluzione completa', 'Cronologia, moventi e segreti di tutti.', 'contiene la soluzione']]]];
 const FILE = { 'camera-oscura': new Set(['camera-oscura.pdf']), [CASO.id]: new Set([...MATERIALI.flatMap(g => g[1].map(x => x[0] + '.pdf')), 'tutto.zip']) };
-export async function haLicenza(c, p) { if (!await c.env.DB.prepare("SELECT 1 AS x FROM licenze WHERE utente = ? AND prodotto = ? AND stato = 'attiva'").bind(c.utente.id, p).first()) throw new Errore(403, 'Questo caso non è nella tua libreria.'); }
+export async function haLicenza(c, p) { if (casoDi(p).motore && c.utente.ruolo === 'admin') return; if (!await c.env.DB.prepare("SELECT 1 AS x FROM licenze WHERE utente = ? AND prodotto = ? AND stato = 'attiva'").bind(c.utente.id, p).first()) throw new Errore(403, 'Questo caso non è nella tua libreria.'); }
 const prodotto = async (c, p) => { const r = await c.env.DB.prepare('SELECT * FROM prodotti WHERE id = ?').bind(p).first(); if (!r) throw new Errore(404, 'Caso non trovato.'); return r; };
 export async function acquista(c, p, e) {
   const r = await prodotto(c, p);
@@ -39,10 +40,10 @@ const rigaSerata = s => html`<li><a href="/serate/${s.id}"><b>${s.titolo}</b><sp
 export async function libreria(c) {
   const L = (await c.env.DB.prepare("SELECT * FROM licenze WHERE utente = ? AND stato = 'attiva' ORDER BY creato DESC").bind(c.utente.id).all()).results;
   const S = (await c.env.DB.prepare('SELECT id, titolo, giorno, ora, fase FROM serate WHERE utente = ? ORDER BY giorno DESC').bind(c.utente.id).all()).results;
-  return sito(c, { titolo: 'La tua libreria', corpo: html`<section class="largo"><h1>La tua libreria</h1>${L.length ? L.map(l => html`<article class="mio-caso"><img src="${casoDi(l.prodotto).img}" alt="" width="1100" height="720"><div><h2>${casoDi(l.prodotto).titolo}</h2><p>${casoDi(l.prodotto).sotto}. Tuo dal ${data(l.creato)}.</p><div class="azioni">${l.prodotto === 'camera-oscura' ? html`<a class="tasto" href="/libreria/camera-oscura">Fogli e partite</a>` : html`<a class="tasto" href="/serate/nuova?caso=${l.prodotto}">Crea una serata</a><a class="tasto vuoto" href="/libreria/${l.prodotto}">Materiali</a>`}</div></div></article>`) : html`<div class="vuoto"><p>Non hai ancora nessun caso. Per ora sono gratis.</p><div class="azioni"><a class="tasto" href="/casi/camera-oscura">Camera oscura, da 2 a 4</a><a class="tasto" href="/casi/murder-at-christmas">Murder at Christmas, da 12 a 18</a></div></div>`}${S.length ? html`<h2>Le tue serate</h2><ul class="elenco serate">${S.map(rigaSerata)}</ul>` : ''}</section>` });
+  return sito(c, { titolo: 'La tua libreria', corpo: html`<section class="largo"><h1>La tua libreria</h1>${L.length ? L.map(l => html`<article class="mio-caso"><img src="${casoDi(l.prodotto).img}" alt="" width="1100" height="720"><div><h2>${casoDi(l.prodotto).titolo}</h2><p>${casoDi(l.prodotto).sotto}. Tuo dal ${data(l.creato)}.</p><div class="azioni">${casoDi(l.prodotto).motore ? html`<a class="tasto" href="/libreria/${l.prodotto}">Gioca</a>` : l.prodotto === 'camera-oscura' ? html`<a class="tasto" href="/libreria/camera-oscura">Fogli e partite</a>` : html`<a class="tasto" href="/serate/nuova?caso=${l.prodotto}">Crea una serata</a><a class="tasto vuoto" href="/libreria/${l.prodotto}">Materiali</a>`}</div></div></article>`) : html`<div class="vuoto"><p>Non hai ancora nessun caso. Per ora sono gratis.</p><div class="azioni"><a class="tasto" href="/casi/camera-oscura">Camera oscura, da 2 a 4</a><a class="tasto" href="/casi/murder-at-christmas">Murder at Christmas, da 12 a 18</a></div></div>`}${S.length ? html`<h2>Le tue serate</h2><ul class="elenco serate">${S.map(rigaSerata)}</ul>` : ''}</section>` });
 }
 export async function materiali(c, p) {
-  await haLicenza(c, p); if (p === 'camera-oscura') return O.materiali(c);
+  await haLicenza(c, p); if (p === 'camera-oscura') return O.materiali(c); if (casoDi(p).motore) return N.materiali(c, casoDi(p)); if (p !== CASO.id) throw new Errore(404, 'Caso non trovato.');
   const S = (await c.env.DB.prepare('SELECT id, titolo, giorno, ora, fase FROM serate WHERE utente = ? AND prodotto = ? ORDER BY giorno DESC').bind(c.utente.id, p).all()).results;
   return sito(c, { titolo: CASO.titolo, corpo: html`<section class="largo"><h1>${CASO.titolo}</h1><p class="guida">I fascicoli sono in ordine di utilizzo, in A4, pensati per la stampa in bianco e nero.</p><div class="azioni"><a class="tasto" href="/libreria/${p}/scarica/tutto.zip" download>Scarica tutto</a><a class="tasto vuoto" href="/serate/nuova?caso=${p}">Crea una serata</a></div>
 ${MATERIALI.map(([t, v]) => html`<h2>${t}</h2><ul class="fascicoli">${v.map(([f, n, d, a]) => html`<li><a href="/libreria/${p}/scarica/${f}.pdf" download><b>${n}</b><span>${d}</span>${a && html`<em>${a}</em>`}<i>PDF</i></a></li>`)}</ul>`)}${S.length ? html`<h2>Le tue serate con questo caso</h2><ul class="elenco serate">${S.map(rigaSerata)}</ul>` : ''}</section>` });

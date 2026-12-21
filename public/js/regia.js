@@ -59,4 +59,4 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey
 document.addEventListener('toggle', e => { const k = e.target.dataset?.ap; if (k) e.target.open ? aperti.add(k) : aperti.delete(k); }, true);
 document.addEventListener('submit', async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if ('assistente' in e.target.dataset) return domanda(d.testo); if ('annuncio' in e.target.dataset) return fai('annuncio', d, 'Avviso mandato.'); });
 document.addEventListener('focusout', () => setTimeout(() => { if (D?.sospeso && !scrive()) { D.sospeso = false; disegna(); } }, 150));
-try { await carica(); restaAcceso(); segui(async () => { const p = await chiedi(`regia/${s}/polso`); if (p.rev !== D.rev && !occupato) await carica(); }, () => D.fase < 2 ? 20000 : 6000); } catch (e) { finito(e.message); }
+try { await carica(); restaAcceso(); segui(async () => { const p = await chiedi(`regia/${s}/polso`); if (p.rev !== D.rev && !occupato) await carica(); }, () => D.fase < 2 ? 20000 : 6000, 'regia/' + s); } catch (e) { finito(e.message); }

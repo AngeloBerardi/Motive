@@ -1,0 +1,67 @@
+# Creare un caso nuovo
+
+Un caso è un solo file JSON. Pagina di presentazione, telefono, TV, tempi, interrogatori e punteggio li fa il motore: non si scrive codice.
+
+Il motore è per le **indagini di squadra**, da 1 a 6 persone. Le feste con un personaggio a testa, come Murder at Christmas, hanno ancora un loro codice.
+
+## In cinque comandi
+
+```sh
+npm run caso nuovo il-mio-caso "Il mio caso"   # parte da un caso piccolo ma completo
+npm run caso controlla il-mio-caso             # dice che cosa non va, e lo gioca da solo
+npm run caso chiudi il-mio-caso                # lo cifra e prepara la scheda pubblica
+npm run avvia                                  # per provarlo
+npm run prova:indagine il-mio-caso             # lo gioca nel browser, su un database nuovo
+```
+
+I casi in chiaro restano in `casi/aperti/`, fuori dal repository. In `public/n/` va solo la versione cifrata con `CASI_KEY`. La copertina è `public/img/<id>.webp`, 1600×900. Un caso nuovo nasce **nascosto**: si prova e si pubblica da Gestione, Casi.
+
+## Scriverlo in quest'ordine
+
+1. **La verità**, in `cronologia`: ora, chi, dove, che cosa. Il controllo confronta con questa tutti gli orari dei testi.
+2. **L'accusa**: chi, come, perché. In `serve` metti le prove che portano a ogni risposta.
+3. **Le prove.** Ogni sospettato mente su una cosa precisa, e una prova lo smentisce.
+4. **I gesti.** Per ognuno chiediti: che cosa scopre la squadra facendolo davvero? Se la risposta è «niente», toglilo.
+5. **Le parole**, alla fine, leggendole ad alta voce.
+
+## I passi
+
+| `tipo` | Che cosa fanno i giocatori | Campi |
+|---|---|---|
+| `numero`, `parola` | Scrivono la risposta | `risposta` (anche un elenco), `contiene` |
+| `scelta` | Scelgono | `opzioni`, `risposta` |
+| `ordine` | Mettono in fila | `voci`, `risposta` |
+| `oggetto` | Adottano una cosa di casa dal codice a barre. Con `uguale` devono ritrovare proprio quella | `salva`, `nome`, `uguale` |
+| `misura` | Cronometrano un gesto. Il loro tempo entra nella storia | `salva`, `min`, `tipico`, `max` |
+| `ritmo` | Bussano | `risposta`, come `3-1-2` |
+| `silenzio` | Tacciono, e il telefono li ascolta | `secondi` |
+| `coperto` | Girano il telefono e parlano tra loro | `secondi` |
+
+A ogni passo si può aggiungere `mostra`: `specchio` (testo da leggere allo specchio) o `freccia` (da guardare attraverso un bicchiere d'acqua).
+
+Tutti vogliono `t`, `testo`, tre `aiuti` (l'ultimo dice la risposta), `stima` in minuti e di solito `da`: le `prove` che arrivano e quello che il Corvo `dice`.
+
+**Nessuno resta bloccato.** I gesti fisici hanno sempre «Non possiamo farlo», che non costa punti.
+
+## Quando succede qualcosa
+
+`se` si usa per passi, tappe, eventi, persone e accusa. Le condizioni si sommano: `passi`, `prove`, `ammessi`, `minuti` dall'inizio, `dopo` (minuti da un passo), `nomi` (quanti giocatori), `tappa`.
+
+Gli `eventi` sono `chiamata` (il telefono squilla davvero), `messaggio`, `voce` (il Corvo) e `privato` (un segreto per un solo giocatore, il numero `a`).
+
+L'`epilogo` si apre la mattina dopo, all'ora scritta in `ore`.
+
+## Testi che cambiano
+
+`{squadra}` `{nome1}` `{ora}` `{ora-20}` `{giorno}` `{data}` `{annifa:10}` `{misura:giro}` `{oggetto:libro}`
+
+Con `{ora}` un personaggio può dire l'ora che c'è davvero sull'orologio di chi gioca.
+
+## Come si scrive
+
+- Frasi che diresti a un amico. Se leggendo ad alta voce inciampi, spezzala.
+- Il Corvo dà del voi, è asciutto, ogni tanto ironico. Non spiega le battute.
+- Ogni personaggio parla a modo suo. Coprendo il nome si deve capire chi è.
+- Solo i documenti ufficiali possono suonare ufficiali: segnali con `"burocratico": true`.
+- Niente frasi da locandina.
+- I gesti si fanno in casa, a luci basse: niente fiamme, coltelli, sedie su cui salire, cose da bere o vicini veri da disturbare.

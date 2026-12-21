@@ -12,10 +12,16 @@ let tt; export function dillo(m, male) { let e = $('#dillo'); if (!e) { e = docu
 export const prova = async (f, ok) => { try { const r = await f(); if (ok) dillo(ok); return r; } catch (e) { dillo(e.message, true); return null; } };
 export const memoria = { leggi(k, d) { try { return JSON.parse(localStorage.getItem('motive.' + k)) ?? d; } catch { return d; } }, metti(k, v) { try { localStorage.setItem('motive.' + k, JSON.stringify(v)); } catch { /* memoria piena o bloccata: si continua senza */ } } };
 // Controllo periodico: chiama f() e segnala quando la connessione cade
-export function segui(f, ogni) {
-  let v = true, giro; const rete = ok => { if (ok === v) return; v = ok; document.body.classList.toggle('senza-rete', !ok); };
-  const batti = async () => { clearTimeout(giro); if (!document.hidden) { try { await f(); rete(true); } catch (e) { rete(e.stato !== 0); if ([403, 404, 410].includes(e.stato)) return finito(e.message); } } giro = setTimeout(batti, ogni()); };
+export function segui(f, ogni, campanello) {
+  let v = true, giro, su = false; const rete = ok => { if (ok === v) return; v = ok; document.body.classList.toggle('senza-rete', !ok); };
+  const batti = async () => { clearTimeout(giro); if (!document.hidden) { try { await f(); rete(true); } catch (e) { rete(e.stato !== 0); if ([403, 404, 410].includes(e.stato)) return finito(e.message); } } giro = setTimeout(batti, su ? Math.max(60000, ogni()) : ogni()); };
+  if (campanello) suonami(campanello, () => batti(), x => { if (su && !x) { su = false; batti(); } su = x; });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) batti(); }); addEventListener('online', batti); giro = setTimeout(batti, ogni()); return batti;
+}
+// Il campanello avvisa appena la serata cambia. Se non c'è, si torna a chiedere ogni pochi secondi
+export function suonami(via, nuovo, stato) {
+  let w, prove = 0; const apri = () => { try { w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/campanello/${via}`); } catch { return; } let vivo = Date.now(); const b = setInterval(() => { if (Date.now() - vivo > 80000) w.close(); else if (w.readyState === 1) w.send('ping'); }, 30000);
+    w.onopen = () => { prove = 0; stato(true); nuovo(); }; w.onmessage = e => { vivo = Date.now(); if (e.data === 'nuovo') nuovo(); }; w.onclose = () => { clearInterval(b); stato(false); if (prove < 8) setTimeout(apri, Math.min(60000, 2000 * 2 ** prove++)); }; }; apri();
 }
 export function finito(m) { $('#app').innerHTML = `<div class="attesa"><img src="/img/corvo.webp" alt="" width="151" height="135"><h1>Pagina non disponibile</h1><p>${esc(m)}</p></div>`; }
 export const orario = t => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
