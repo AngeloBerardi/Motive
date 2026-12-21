@@ -2,7 +2,7 @@
 
 Un caso è un solo file JSON. Pagina di presentazione, telefono, TV, tempi, interrogatori e punteggio li fa il motore: non si scrive codice.
 
-Il motore è per le **indagini di squadra**, da 1 a 6 persone. Le feste con un personaggio a testa, come Murder at Christmas, hanno ancora un loro codice.
+Ci sono due formati. Le **indagini di squadra**, da 1 a 6 persone, hanno una storia e una soluzione scritte. Le **feste dal vivo**, da 6 a 30 persone, hanno un’ambientazione scritta e delitti che succedono davvero durante la serata. Murder at Christmas e Camera oscura hanno ancora un loro codice.
 
 ## In cinque comandi
 
@@ -65,3 +65,19 @@ Con `{ora}` un personaggio può dire l'ora che c'è davvero sull'orologio di chi
 - Solo i documenti ufficiali possono suonare ufficiali: segnali con `"burocratico": true`.
 - Niente frasi da locandina.
 - I gesti si fanno in casa, a luci basse: niente fiamme, coltelli, sedie su cui salire, cose da bere o vicini veri da disturbare.
+
+## Le feste dal vivo
+
+Stesso file JSON, con `"tipo": "festa"`. Le regole sono in `src/gioco/festa.js` e non cambiano da una festa all'altra. Si scrivono:
+
+- `apertura`, tre `atti`, `assemblea`, tre `finale` (`presi`, `meta`, `fuga`)
+- `personaggi`, trenta: `cognome`, `mestiere` (`cuoco/cuoca` se cambia), `pubblico`, `segreto`. Il segreto diventa il movente se quella persona uccide, quindi va scritto senza «tu»
+- `squadre`, cinque nomi, e almeno otto `parole` da far dire agli altri senza che se ne accorgano
+- `colpo`: come si uccide, detto a chi deve farlo
+- `foto`: nomi presi da `src/lib/foto.js`, dove ogni fotografia ha autore e licenza
+
+Tre varianti si accendono dal file: `buio` (salta la luce), `gemma` (un oggetto che passa di tasca in tasca), `recluta` (gli assassini possono far cambiare parte a qualcuno).
+
+**Gli indizi non si scrivono.** Nascono dalle risposte vere degli ospiti e da chi ha parlato con chi. Il controllo gioca 24 serate finte e si ferma se una prova vera dice il falso o se un telefono riceve un segreto non suo.
+
+Prova nel browser: `npm run prova:festa <id> 30`.

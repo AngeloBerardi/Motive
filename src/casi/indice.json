@@ -1,6 +1,7 @@
 {
  "chi-abitava-qui": {
   "id": "chi-abitava-qui",
+  "tipo": "indagine",
   "titolo": "Chi abitava qui",
   "sotto": "La casa di Teresa",
   "giocatori": "2-5",
@@ -28,6 +29,102 @@
    "Un bicchiere trasparente e liscio, pieno d’acqua",
    "Uno specchio, va bene quello del bagno",
    "Un tavolo su cui bussare"
+  ]
+ },
+ "lotto-tredici": {
+  "id": "lotto-tredici",
+  "tipo": "festa",
+  "titolo": "Lotto tredici",
+  "sotto": "L’ultima asta di Villa Morgana",
+  "giocatori": "6-30",
+  "durata": "90 minuti",
+  "eta": "14+",
+  "preparazione": "10 minuti",
+  "img": "/foto/diamante",
+  "presenta": {
+   "descrizione": "Un diamante passa di tasca in tasca, qualcuno muore a ogni rilancio. Un’asta per 6-30 persone, con assassini estratti a sorte.",
+   "guida": "Il lotto tredici è sparito dalla teca. Ce l’ha uno di voi, forse senza saperlo. Chi uccide lo sta cercando.",
+   "blocchi": [
+    [
+     "Il diamante gira davvero",
+     "Chi ce l’ha può farlo scivolare in tasca a chiunque gli parli. Tenerlo fa vincere la squadra. Tenerlo troppo a lungo fa morire."
+    ],
+    [
+     "Gli indizi siete voi",
+     "Chi ha colpito ha le scarpe chiare? Suona uno strumento? Le prove parlano delle persone vere nella stanza, e a volte qualcuno le falsifica."
+    ]
+   ],
+   "avvertenze": "Si parla di delitti e di furti, senza scene esplicite. Diamante e spillone esistono solo sullo schermo: nessuno deve frugare nelle tasche di nessuno."
+  },
+  "occorrente": [
+   "Un telefono a testa, carico",
+   "Una TV o un computer grande, ben visibile",
+   "Almeno due stanze, o un salone grande",
+   "Se volete, dei foglietti con cui dare un nome alle stanze"
+  ]
+ },
+ "ultima-neve": {
+  "id": "ultima-neve",
+  "tipo": "festa",
+  "titolo": "Ultima neve al Grand Hotel",
+  "sotto": "Inverno 1936",
+  "giocatori": "6-30",
+  "durata": "90 minuti",
+  "eta": "14+",
+  "preparazione": "10 minuti",
+  "img": "/foto/caux",
+  "presenta": {
+   "descrizione": "Una valanga chiude la strada, l’hotel è pieno e qualcuno ha portato del veleno. Una festa da 6 a 30 persone, con assassini estratti a sorte.",
+   "guida": "Nessuno sa chi ucciderà, nemmeno noi. Succede tutto stasera, tra le persone nella stanza: i delitti, le bugie, gli indizi.",
+   "blocchi": [
+    [
+     "Gli indizi siete voi",
+     "Chi ha ucciso porta gli occhiali? Ha un cane? Stamattina ha dormito fino a tardi? Le prove parlano di voi, quelli veri. Guardatevi bene."
+    ],
+    [
+     "Parlare è pericoloso",
+     "Per scoprire qualcosa dovete incontrarvi e scambiarvi un codice. Ma il veleno passa proprio da lì: chi vi sorride potrebbe avervi appena salutato per sempre."
+    ]
+   ],
+   "avvertenze": "Si parla di delitti, senza scene esplicite. Il veleno è solo sullo schermo: nei bicchieri mettete quello che volete, e nessuno tocca quello degli altri."
+  },
+  "occorrente": [
+   "Un telefono a testa, carico",
+   "Una TV o un computer grande, ben visibile",
+   "Almeno due stanze, o un salone grande",
+   "Se volete, dei foglietti con cui dare un nome alle stanze"
+  ]
+ },
+ "vagone-nove": {
+  "id": "vagone-nove",
+  "tipo": "festa",
+  "titolo": "Vagone nove",
+  "sotto": "Il notturno per la frontiera",
+  "giocatori": "6-30",
+  "durata": "90 minuti",
+  "eta": "14+",
+  "preparazione": "10 minuti",
+  "img": "/foto/locomotiva",
+  "presenta": {
+   "descrizione": "Un treno di spie, una frontiera all’alba e un’offerta difficile da rifiutare. Da 6 a 30 persone: chi è innocente adesso potrebbe non esserlo più tra un’ora.",
+   "guida": "Su questo treno viaggiano agenti di tutti i servizi. Alcuni uccidono, altri comprano. E chiunque può cambiare parte.",
+   "blocchi": [
+    [
+     "Potresti ricevere un’offerta",
+     "A metà serata il telefono potrebbe chiederti di tradire la tua squadra. Nessuno saprà mai che te l’hanno chiesto. A meno che tu non dica di sì."
+    ],
+    [
+     "Gli indizi siete voi",
+     "Chi ha colpito preferisce il mare? Ha bevuto due caffè? Le prove parlano delle persone vere a bordo, e qualcuno ha interesse a confonderle."
+    ]
+   ],
+   "avvertenze": "Si parla di delitti e di spionaggio, senza scene esplicite. Le bugie sono parte del gioco: a serata finita, valgono zero."
+  },
+  "occorrente": [
+   "Un telefono a testa, carico",
+   "Una TV o un computer grande, ben visibile",
+   "Almeno due stanze, o un salone grande",
+   "Se volete, dei foglietti con cui dare un nome alle stanze"
   ]
  }
 }

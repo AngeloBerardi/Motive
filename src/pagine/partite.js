@@ -5,10 +5,10 @@ import { haLicenza } from './cliente.js';
 import { byte } from '../lib/contenuti.js';
 import { CASI, visibile } from './pubbliche.js';
 import * as N from './indagini.js';
-const CO = CASI['camera-oscura'], sala = (env, p) => { const d = p.prodotto === 'camera-oscura' ? env.SALA : env.INDAGINE; return d.get(d.idFromName(p.id)); }, delMotore = p => CASI[p.prodotto]?.motore && CASI[p.prodotto];
+const CO = CASI['camera-oscura'], sala = (env, p) => { const d = p.prodotto === 'camera-oscura' ? env.SALA : CASI[p.prodotto]?.tipo === 'festa' ? env.FESTA : env.INDAGINE; return d.get(d.idFromName(p.id)); }, delMotore = p => CASI[p.prodotto]?.motore && CASI[p.prodotto];
 const daCodice = (env, k) => env.DB.prepare('SELECT * FROM partite WHERE codice = ?').bind(k).first();
 const daGettone = (env, g) => env.DB.prepare('SELECT * FROM partite WHERE gettone = ?').bind(g).first();
-export const eCodicePartita = async (env, k) => !!await daCodice(env, k);
+export const partitaDaCodice = daCodice; export const eCodicePartita = async (env, k) => !!await daCodice(env, k);
 
 export async function caso(c) {
   const { azione } = await visibile(c, CO);
@@ -52,15 +52,15 @@ export async function azione(c, x, a) {
 }
 const guscio = (c, o) => schermo(c, { css: ['co'], corpo: html`<div id="app"></div><noscript>Per giocare serve JavaScript.</noscript>`, ...o });
 export async function tv(c, k) { const p = await daCodice(c.env, k); if (!p) throw new Errore(404, 'Questa partita non esiste più. Controlla il codice.'); if (delMotore(p)) return N.tv(c, delMotore(p), k); return guscio(c, { titolo: 'Camera oscura', js: ['co-schermo'], css: ['co-schermo'], classe: 'co-tv', dati: k }); }
-export async function telefono(c, g) { const p = await daGettone(c.env, g); if (!p) throw new Errore(404, 'Questa partita non esiste più. Inquadra di nuovo il quadrato sullo schermo.'); if (delMotore(p)) return N.telefono(c, delMotore(p), g); return guscio(c, { titolo: 'Camera oscura', js: ['co-tel'], classe: 'co-tel', dati: g }); }
+export async function telefono(c, g) { const p = await daGettone(c.env, g); if (!p) throw new Errore(404, 'Questa partita non esiste più. Inquadra di nuovo il quadrato sullo schermo.'); if (delMotore(p)) return N.telefono(c, delMotore(p), g, p); return guscio(c, { titolo: 'Camera oscura', js: ['co-tel'], classe: 'co-tel', dati: g }); }
 // Pagina aperta inquadrando il codice del foglio: lo riporta alla partita aperta su questo telefono
 export const quadrato = (c, x) => guscio(c, { titolo: 'Camera oscura', js: ['co-quadrato'], classe: 'co-tel', dati: campo(x, 40) });
 export async function presa(c) {
   if (c.rq.headers.get('Upgrade') !== 'websocket') throw new Errore(426, 'Serve un collegamento in tempo reale.');
   if (c.rq.headers.get('Origin') !== c.url.origin) throw new Errore(403, 'Richiesta rifiutata.');
-  const k = c.url.searchParams.get('k'), g = c.url.searchParams.get('g'), p = k ? await daCodice(c.env, k) : g ? await daGettone(c.env, g) : null;
+  const k = c.url.searchParams.get('k'), g = c.url.searchParams.get('g'), [f, chi, capo] = (c.url.searchParams.get('f') || '').split('.'), p = k || f ? await daCodice(c.env, k || f) : g ? await daGettone(c.env, g) : null;
   if (!p) { await freno(c.env, 'presa|' + ip(c.rq), 30, 600); throw new Errore(404, 'Partita non trovata.'); }
-  const h = new Headers(c.rq.headers); h.set('X-Ruolo', k ? 'tv' : 'tel'); h.delete('Cookie');
+  const h = new Headers(c.rq.headers); h.set('X-Ruolo', k ? 'tv' : 'tel'); h.set('X-Pid', chi || ''); h.set('X-Host', capo || ''); h.delete('Cookie');
   return sala(c.env, p).fetch(new Request(c.rq, { headers: h }));
 }
 export async function immagine(c, n) {

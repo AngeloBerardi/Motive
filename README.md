@@ -17,6 +17,9 @@ Gialli da giocare in casa. Sito, account, libreria, inviti, regia con assistente
 | `public/co/voce/` | Le 109 battute del Corvo |
 | `src/gioco/motore.js` | Regole comuni a tutti i casi d'indagine nuovi: nessun caso è scritto qui |
 | `src/gioco/indagine.js` | Partita in tempo reale di un caso del motore, e campanello delle serate |
+| `src/gioco/festa.js` | Regole delle feste dal vivo, da 6 a 30 persone |
+| `src/pagine/feste.js`, `public/js/fes-*.js` | Pagine, telefono e schermo delle feste |
+| `src/lib/foto.js` | Fotografie di pubblico dominio: autore, licenza, copia nel database |
 | `src/pagine/indagini.js` | Pagine dei casi del motore, uguali per tutti |
 | `src/casi/indice.json` | Schede pubbliche dei casi del motore, scritte da `npm run caso chiudi` |
 | `public/js/ind-*.js` | Telefono (`tel`) e schermo (`tv`) dei casi del motore |

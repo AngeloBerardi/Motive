@@ -139,3 +139,4 @@ table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;v
 .copertina.blu{background:#101922}.copertina.blu .tasto{background:#f2c14e;color:#14100a}.copertina.blu:hover .tasto{background:#ffd672}.copertina.blu+.copertina{margin-top:2rem}
 .indagine{--accento:#f2c14e;background:#0b1016}.indagine .tasto:not(.vuoto,.piccolo,.pericolo){background:#f2c14e;color:#14100a}.indagine .tasto:not(.vuoto,.piccolo,.pericolo):hover{background:#ffd672}
 .indagine .caso-testa:after{background:linear-gradient(90deg,#0b1016 8%,rgba(11,16,22,.82) 45%,rgba(11,16,22,.05)),linear-gradient(0deg,#0b1016,transparent 35%)}.indagine .fondale{object-position:80% 50%}.indagine .caso-testa .sotto{color:#f7dc9a}
+.foto-vera,.copertina-img img[src^="/foto/"],.mio-caso img[src^="/foto/"],.scontrino img[src^="/foto/"]{filter:grayscale(1) sepia(.3) contrast(1.05);background:#1d2630}

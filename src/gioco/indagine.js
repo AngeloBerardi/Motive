@@ -4,6 +4,7 @@ import { leggiCaso } from '../lib/contenuti.js';
 import { campo, id } from '../lib/base.js';
 import { piano, risponde } from './sospettati.js';
 import * as M from './motore.js';
+import * as F from './festa.js';
 const GIORNO = 864e5, SOLO_TEL = new Set(['no', 'fermi', 'privato']);
 export class Indagine extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); ctx.blockConcurrencyWhile(async () => { this.s = await ctx.storage.get('s'); }); }
@@ -60,3 +61,38 @@ export class Campanello extends DurableObject {
 }
 export const suona = (c, sid) => sid && c.env.CAMPANELLO && c.ctx.waitUntil(c.env.CAMPANELLO.get(c.env.CAMPANELLO.idFromName(sid)).suona().catch(e => console.warn('campanello', e.message)));
 export const ascolta = (c, sid) => c.env.CAMPANELLO.get(c.env.CAMPANELLO.idFromName(sid)).fetch(new Request('https://campanello.interno/', { headers: { Upgrade: 'websocket' } }));
+
+// Una festa dal vivo, fino a trenta telefoni e uno schermo. Le regole stanno in festa.js
+export class Festa extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); ctx.blockConcurrencyWhile(async () => { this.s = await ctx.storage.get('s'); }); }
+  async prepara(d) { await this.ctx.storage.deleteAll(); this.s = F.nuova(d); await this.salva(); }
+  async cancella() { for (const w of this.ctx.getWebSockets()) w.close(4004, 'Serata eliminata'); this.s = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
+  caso() { return leggiCaso(this.env, this.s.caso); }
+  chi(k) { return k && this.s ? Object.values(this.s.g).find(p => p.k === k && !p.via) : null; }
+  async entra(d) { if (!this.s) return { no: 'Questa serata non esiste più.' }; const r = F.entra(this.s, await this.caso(), d, Date.now()); if (r.no) return r; await this.salva(); return { k: r.p.k, id: r.p.id }; }
+  async metti(k, b) { const p = this.chi(k); if (!p) return false; await this.ctx.storage.put('v:' + p.id, b); p.volto = Date.now(); await this.salva(); return true; }
+  async volto(id) { return this.s ? await this.ctx.storage.get('v:' + id) : null; }
+  async fetch(rq) {
+    if (!this.s) return new Response('Serata non trovata', { status: 404 }); if (this.ctx.getWebSockets().length > 90) return new Response('Troppi schermi collegati', { status: 429 });
+    const h = rq.headers, tv = h.get('X-Ruolo') === 'tv', host = !tv && h.get('X-Host') === this.s.gettone, p = tv ? null : this.chi(h.get('X-Pid')), [a, b] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(b, [tv ? 'tv' : 'tel']); const t = { tv, host, pid: p?.id || null, id: id() }; b.serializeAttachment(t); b.send(JSON.stringify({ t: 'stato', s: F.vista(this.s, await this.caso(), t.pid, t.host, tv), ora: Date.now() })); return new Response(null, { status: 101, webSocket: a });
+  }
+  async salva(E = [], da) {
+    const s = this.s, C = await this.caso(), ora = Date.now(); await this.ctx.storage.put('s', s); const W = this.ctx.getWebSockets().map(w => [w, w.deserializeAttachment()]), manda = (w, m) => { try { w.send(JSON.stringify(m)); } catch { /* chiuso */ } };
+    for (const [w, t] of W) manda(w, { t: 'stato', s: F.vista(s, C, t.pid, t.host, t.tv, ora), ora });
+    for (const { a, solo, ...e } of E) { const m = { t: 'evento', ...e }; if (solo && da) { manda(da, m); continue; } for (const [w, t] of W) if (a === 'tutti' || (a === 'tv' ? t.tv : t.pid === a)) manda(w, m); }
+    const q = F.prossima(s); await this.ctx.storage.setAlarm(Number.isFinite(q) ? Math.max(ora + 300, q + 80) : s.fase === 'fine' && !s.pulita ? s.fine + GIORNO : (s.ultimo || s.creato || ora) + 45 * GIORNO);
+  }
+  async alarm() {
+    const s = this.s, ora = Date.now(); if (!s) return; if (s.fase === 'fine' && !s.pulita && ora >= s.fine + GIORNO - 1000) { s.pulita = true; for (const p of Object.values(s.g)) { await this.ctx.storage.delete('v:' + p.id); p.volto = false; } return this.salva(); }
+    if (!Number.isFinite(F.prossima(s))) { if (ora - (s.ultimo || s.creato) > 44 * GIORNO) await this.ctx.storage.deleteAll(); else await this.ctx.storage.setAlarm(ora + 45 * GIORNO); return; }
+    const E = F.scatta(s, await this.caso(), ora); await this.chiusa(); await this.salva(E);
+  }
+  async chiusa() { const s = this.s; if (s.fase !== 'fine' || s.scritta) return; s.scritta = true; const e = s.esito, v = e.squadre.filter(q => q.vince).map(q => q.nome).join(' e '); await this.env.DB.prepare('UPDATE partite SET finita = ?, esito = ? WHERE id = ?').bind(Date.now(), JSON.stringify({ punti: e.squadre[0].punti, titolo: v, minuti: e.minuti, aiuti: 0, risolto: !e.fuga }), s.id).run(); }
+  async webSocketMessage(w, testo) {
+    if (typeof testo !== 'string' || testo.length > 1200 || !this.s) return; let m; try { m = JSON.parse(testo); } catch { return; } if (!m || typeof m !== 'object') return; const t = w.deserializeAttachment(), s = this.s; if (t.tv || (!t.host && !t.pid)) return;
+    const prima = s.fase, E = F.mossa(s, await this.caso(), m, t.pid, t.host, Date.now()); for (const e of E) if (e.a == null) e.solo = true;
+    if (prima === 'attesa' && s.fase === 'apertura') await this.env.DB.prepare('UPDATE partite SET iniziata = ? WHERE id = ?').bind(Date.now(), s.id).run(); await this.chiusa(); return this.salva(E, w);
+  }
+  webSocketClose() { /* il telefono si ricollega da solo */ }
+}
