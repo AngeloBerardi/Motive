@@ -6,7 +6,7 @@ import { anima } from './vivo.js';
 const K = document.body.dataset.gettone, app = $('#app'), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const attendi = ms => new Promise(r => setTimeout(r, ms));
 let D = null, scarto = 0, scena = '', cod = '', acceso = false, buio = false, letta = null, ripiega = 0, sfoglia = false, narra = true, sfondo = null; const detti = new Set();
-app.innerHTML = `<div id="palco"><div id="fondo"><img src="/img/calici.webp" alt=""></div><div id="velo"></div><canvas id="corvo" width="620" height="560"></canvas><div id="mezzo"></div><div id="tavola" aria-hidden="true"></div><p id="avviso" role="status"></p><div id="buio"><h2></h2></div><p id="detto" aria-live="polite"></p><button id="accendi">Accendi la sala</button><button id="muta">Accendi senza la voce del Corvo</button></div>`;
+app.innerHTML = `<div id="palco"><div id="fondo"><img src="/img/calici.webp" alt=""></div><div id="velo"></div><canvas id="corvo" width="620" height="560"></canvas><div id="mezzo"></div><div id="tavola" aria-hidden="true"></div><p id="avviso" role="status"></p><div id="buio"><h2></h2></div><p id="detto" aria-live="polite"></p><button id="accendi">Accendi la sala</button><button id="muta" hidden>Accendi senza la voce del Corvo</button></div>`;
 const palco = $('#palco'), mezzo = $('#mezzo'), corvo = new Corvo($('#corvo'));
 const misura = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); palco.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; };
 addEventListener('resize', misura); misura();
@@ -32,7 +32,7 @@ function livello() {
 
 /* Il Corvo parla: una frase per fase, una volta sola */
 async function frase(n, mostra = true) {
-  const x = D.frasi?.[n]; if (!x || !acceso || !narra || detti.has(n)) return; detti.add(n); const p = $('#detto'); if (mostra) { p.textContent = x.t; p.classList.add('su'); palco.classList.add('parla'); } await Su.battuta(x.voce, { testo: x.t }); await attendi(1300); if (p.textContent === x.t) { p.classList.remove('su'); palco.classList.remove('parla'); }
+  const x = D.frasi?.[n]; if (!x || !acceso || !narra || detti.has(n)) return; detti.add(n); const p = $('#detto'); if (mostra) { p.textContent = x.t; p.classList.add('su'); palco.classList.add('parla'); } if (x.voce) await Su.battuta(x.voce, { testo: x.t }); else await attendi(1800 + x.t.length * 70); await attendi(1300); if (p.textContent === x.t) { p.classList.remove('su'); palco.classList.remove('parla'); }
 }
 /* Ogni fase può avere la sua fotografia, ferma o in movimento. Senza, resta il fondo dei calici */
 function fondale() {
@@ -127,7 +127,7 @@ let passoRegia = null;
 async function carica() {
   const r = await chiedi(`tv/${K}/stato`, undefined, D ? { 'X-Rev': String(D.rev) } : {}); scarto = Date.now() - r.ora;
   if (r.faseInfo) {
-    const prima = D; const passo = r.passi && prima?.passi && r.passo === passoRegia ? prima.passo : r.passo; passoRegia = r.passo; sfoglia = r.faseInfo.n === 11 && (sfoglia || prima?.faseInfo.n === 11 && r.passo !== prima.passoRegia); D = { ...r, passo, passoRegia: r.passo };
+    const prima = D; const passo = r.passi && prima?.passi && r.passo === passoRegia ? prima.passo : r.passo; passoRegia = r.passo; sfoglia = r.faseInfo.n === 11 && (sfoglia || prima?.faseInfo.n === 11 && r.passo !== prima.passoRegia); D = { ...r, passo, passoRegia: r.passo }; if ($('#muta')) $('#muta').hidden = !r.parla;
     if (prima && prima.faseInfo.n === 4 && r.faseInfo.n === 5 && acceso && !calmo) { letta = null; return cadono(); }
     if (prima && prima.faseInfo.n !== r.faseInfo.n) { letta = null; if (r.faseInfo.n > 4) Su.fx('prova'); }
     if (prima?.lettera?.n !== r.lettera?.n) letta = null;
