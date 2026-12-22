@@ -19,9 +19,9 @@ export async function leggi(env, nome) {
 export const PROVE = { 'a-greg-giallo': 1, 'a-greg-orologio': 1, 'r-ire-braccialetto': 1, 'r-regali-ire': 1, 'x-nomi': 1, 'a-incendio': 2, 'a-scatola': 2, 'a-incendio2': 3, 'r-auto': 3, 'calici-1': 1, 'calici-2': 2, 'calici-3': 3 };
 
 // Immagini e voci dei casi: /m/<id>.<tipo>. L'id è un numero lungo che si riceve solo quando la partita ci arriva
-const TIPI = { webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
+const TIPI = { webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg', mp4: 'video/mp4' };
 export async function materiale(env, nome) {
-  const x = /^([a-z0-9]{20})\.(webp|jpg|mp3)$/.exec(nome); if (!x) throw new Errore(404, 'Materiale non trovato.'); const k = await apriChiave(env);
+  const x = /^([a-z0-9]{20})\.(webp|jpg|mp3|mp4)$/.exec(nome); if (!x) throw new Errore(404, 'Materiale non trovato.'); const k = await apriChiave(env);
   const r = await env.ASSETS.fetch(new Request(`https://contenuti.interno/n/m/${x[1]}.bin`)); if (!r.ok) throw new Errore(404, 'Materiale non trovato.'); const b = await r.arrayBuffer();
   let d; try { d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(x[1]) }, k, b.slice(12)); } catch { throw new Errore(503, 'Il materiale non si apre.'); } return new Response(d, { headers: intesta({ 'Content-Type': TIPI[x[2]], 'Cache-Control': 'private, max-age=86400' }) });
 }

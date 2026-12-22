@@ -176,7 +176,9 @@ export function mossa(s, C, m, pid, host, ora) {
 }
 /* ---- immagini e voci del caso: se un materiale non c'è ancora, si usa la fotografia d'archivio o il solo testo ---- */
 export const battute = C => Object.fromEntries(Object.entries(C.battute || {}).filter(([, x]) => C.media?.[x]).map(([t, x]) => [t, '/m/' + C.media[x]]));
-export const fotografie = C => { const u = (n, r) => C.media?.[n] ? '/m/' + C.media[n] : '/foto/' + r, f = C.foto; return !f?.atti ? null : { copertina: u('copertina', f.copertina), apertura: C.media?.apertura ? u('apertura') : u('copertina', f.apertura), atti: f.atti.map((x, i) => u('atto' + (i + 1), x)), assemblea: u('assemblea', f.assemblea), fine: u('fine', f.fine) }; };
+// Come si muove una fotografia: il video «video-<nome>» se c'è, altrimenti l'effetto scritto in foto.effetti
+const moti = C => { const v = {}; for (const n of ['copertina', 'apertura', 'atto1', 'atto2', 'atto3', 'assemblea', 'fine']) { const m = n === 'apertura' && !C.media?.apertura ? 'copertina' : n, x = { ...(C.media?.['video-' + m] ? { video: '/m/' + C.media['video-' + m] } : {}), ...(C.foto?.effetti?.[m] ? { effetto: C.foto.effetti[m] } : {}) }; if (x.video || x.effetto) v[n] = x; } return v; };
+export const fotografie = C => { const u = (n, r) => C.media?.[n] ? '/m/' + C.media[n] : '/foto/' + r, f = C.foto; return !f?.atti ? null : { copertina: u('copertina', f.copertina), apertura: C.media?.apertura ? u('apertura') : u('copertina', f.apertura), atti: f.atti.map((x, i) => u('atto' + (i + 1), x)), assemblea: u('assemblea', f.assemblea), fine: u('fine', f.fine), moti: moti(C) }; };
 /* ---- quello che ognuno può vedere ---- */
 export function vista(s, C, pid, host, tv, ora = Date.now()) {
   const p = s.g[pid], G = tutti(s), pub = x => ({ id: x.id, nome: x.nome, volto: x.volto, sq: x.sq, stato: x.stato, ...(x.pg != null ? { cognome: C.personaggi[x.pg].cognome, mestiere: mestiere(C, x) } : {}) });

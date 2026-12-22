@@ -93,6 +93,7 @@ Prova nel browser: `npm run prova:festa <id> 30`.
 I file stanno in `casi/materiali/<id>/<nome>.webp`, `.jpg` o `.mp3`, fuori dal repository. `npm run caso chiudi` li cifra in `public/n/m/` con un nome casuale: il telefono riceve l’indirizzo solo quando la partita ci arriva.
 
 - Una prova può avere `img` e `audio`, con il nome del file. Anche gli eventi hanno `audio`. I volti delle persone si chiamano `volto-<id>`, lo sfondo della TV `sfondo`.
+- Le fotografie della TV possono muoversi. Un video muto in tondo si chiama `video-<nome>.mp4` (per esempio `video-copertina.mp4`, `video-sfondo.mp4`). Senza video si può usare un effetto: `foto.effetti` nelle feste, `effetto` nelle indagini. Ci sono `neve`, `pioggia`, `polvere`, `nebbia`, `fuoco@x,y` e `luce@x,y`, con x e y da 0 a 100.
 - `battute` collega una frase scritta al suo audio. La frase deve essere identica, senza parti che cambiano come `{squadra}`.
 - Nelle feste: `copertina`, `apertura`, `atto1`, `atto2`, `atto3`, `assemblea`, `fine`, `lotto1` e così via.
 

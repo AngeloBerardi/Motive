@@ -1,5 +1,6 @@
 // Schermo dei casi del motore: il palazzo di sera, il Corvo, quello che succede. Lo stato arriva dal server.
 import { $, $$, esc, collega, resta, mmss, ora, sveglio, attendi } from './co-comune.js';
+import { anima } from './vivo.js';
 import S, * as Su from './co-suono.js';
 import { Corvo } from './co-corvo.js';
 import qrcode from './qr.js';
@@ -35,7 +36,7 @@ function aggiorna(v) {
     if (k === 'apertura') racconta(s.apertura, () => rete.invia({ t: 'pronti' })); if (k === 'fine') { mezzo.innerHTML = `<div class="racconto"><h2>${esc(s.esito.titolo)}</h2><b>${s.esito.punti} punti</b><p></p></div>`; attendi(3500).then(() => racconta(s.finale)); } }
   if (k.startsWith('persona')) { const p = s.persone.find(x => x.id === s.chi), d = p.dialogo.at(-1); $('.parla-tv h2').textContent = `${p.nome}, ${p.chi}`; $('.parla-tv .q').textContent = d?.q || ''; const r = d?.r || 'Aspetta la vostra domanda.'; if (r !== letto) { letto = r; const n = $('.parla-tv .r'), io = scena; (async () => { n.textContent = ''; for (let i = 0; i < r.length; i++) { if (letto !== r || scena !== io) return; n.textContent += r[i]; if (i % 2 === 0) Su.mormora(p.voce, r[i]); await attendi(34); } })(); } }
   if (s.fase === 'accusa') $$('[data-d]').forEach(n => { n.textContent = s.accusa.find(d => d.id === n.dataset.d).opzioni.find(o => o[0] === s.scelta[n.dataset.d])?.[1] || '…'; });
-  if (s.sfondo && !$('#sfondo')) { const n = document.createElement('div'); n.id = 'sfondo'; n.innerHTML = `<img src="${s.sfondo}" alt="">`; $('.palazzo').replaceWith(n); }
+  if (s.sfondo && !$('#sfondo')) { const n = document.createElement('div'); n.id = 'sfondo'; n.innerHTML = `<img src="${s.sfondo}" alt="">`; $('.palazzo').replaceWith(n); anima(n, s.vivo); }
   if (!v && s.fase === 'gioco' && s.detti.length) dici(s.detti.at(-1));
 }
 let ult = 0; function giro(t) { requestAnimationFrame(giro); if (t - ult < 45 || !acceso || !s) return; ult = t; const g = ['gioco', 'accusa'].includes(s.fase), r = resta(s); corvo.testo = g ? mmss(r) : ''; corvo.frazione = r / s.durata; corvo.allarme = g && r < 3e5; if (Su.livello() && !(s.evento?.audio)) corvo.bocca = Su.livello(); corvo.disegna(t); } requestAnimationFrame(giro);

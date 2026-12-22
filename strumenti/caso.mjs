@@ -15,8 +15,8 @@ const segreta = () => process.env.CASI_KEY || (existsSync('.dev.vars') && /CASI_
 const chiave = async () => { const k = segreta(); if (!k) via('Manca CASI_KEY nel file .dev.vars. Creane una con: npm run caso chiave'); return crypto.subtle.importKey('raw', Buffer.from(k, 'base64'), 'AES-GCM', false, ['encrypt', 'decrypt']); };
 if (id && !/^[a-z0-9-]{3,40}$/.test(id)) via('L’id può avere solo minuscole, numeri e trattini.');
 function mostra(k) { const C = J(`${A}${k}.json`), r = C.tipo === 'festa' ? controllaFesta(C, FOTO) : controlla(C); console.log(`\n${k}`); for (const x of r.bene) console.log('  ok      ', x); for (const x of r.occhio) console.log('  occhio  ', x); for (const x of r.no) console.log('  ERRORE  ', x); return !r.no.length; }
-// Immagini e voci: si mettono in casi/materiali/<id>/<nome>.webp|jpg|mp3 e «chiudi» le cifra in public/n/m/
-const M = 'casi/materiali/', TOGLI = /\.(webp|jpg|mp3)$/;
+// Immagini e voci: si mettono in casi/materiali/<id>/<nome>.webp|jpg|mp3|mp4 e «chiudi» le cifra in public/n/m/
+const M = 'casi/materiali/', TOGLI = /\.(webp|jpg|mp3|mp4)$/;
 async function materiali(x, k) {
   const f = `${A}${x}.json`, C = J(f), D = M + x + '/', c = existsSync(D) ? readdirSync(D).filter(n => TOGLI.test(n)) : []; if (!c.length) return; mkdirSync(N + 'm', { recursive: true }); C.media ||= {};
   for (const n of c) { const nome = n.replace(TOGLI, ''), est = n.split('.').pop(), v = C.media[nome]?.split('.')[0] || Buffer.from(crypto.getRandomValues(new Uint8Array(10))).toString('hex'), iv = crypto.getRandomValues(new Uint8Array(12)); C.media[nome] = `${v}.${est}`; writeFileSync(`${N}m/${v}.bin`, Buffer.concat([iv, Buffer.from(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: Buffer.from(v) }, k, readFileSync(D + n)))])); }

@@ -167,7 +167,7 @@ export function vista(s, C, ruolo, ora = Date.now()) {
   const tel = ruolo !== 'tv', viva = ['gioco', 'accusa'].includes(s.fase), t = C.tappe.find(x => x.id === s.tappa), q = s.coda[0];
   const v = { ruolo, caso: { id: C.id, titolo: C.titolo, tema: C.tema || {} }, squadra: s.squadra, nomi: s.nomi, fase: s.fase, inizio: s.inizio, durata: C.durata * MIN, pausa: s.pausa, fermato: s.fermato, detti: s.detti.slice(-6), tappa: t ? { id: t.id, t: t.t, testo: riempi(t.testo, s, ora), n: C.tappe.indexOf(t) + 1, su: C.tappe.length } : null, ammessi: s.ammessi, chi: s.chi };
   v.prove = s.prove.map(p => { const x = C.prove[p.id]; return { ...p, forma: x.forma || 'foglio', ...(url(C, x.img) ? { img: url(C, x.img) } : {}), ...(url(C, x.audio) ? { audio: url(C, x.audio) } : {}) }; });
-  if (!tel) { v.sfondo = url(C, 'sfondo'); v.brano = url(C, 'brano'); }
+  if (!tel) { v.sfondo = url(C, 'sfondo'); v.vivo = { ...(url(C, 'video-sfondo') ? { video: url(C, 'video-sfondo') } : {}), ...(C.effetto ? { effetto: C.effetto } : {}) }; v.brano = url(C, 'brano'); }
   if (!tel) v.voci = Object.fromEntries(Object.entries(C.battute || {}).filter(([, n]) => url(C, n)).map(([t, n]) => [t, url(C, n)]));
   const qa = q?.su ? url(C, C.eventi[q.id]?.audio) : null; if (q) v.evento = tel ? { ...q, audio: qa } : { audio: qa, tipo: q.tipo, chi: q.tipo === 'chiamata' ? q.chi : '', a: q.a, su: q.su, righe: q.tipo === 'chiamata' && q.su ? q.righe : [] };
   if (s.fase === 'attesa') { v.occorrente = C.occorrente || []; if (!tel) v.gettone = s.gettone; else v.codice = s.codice; }
