@@ -161,20 +161,23 @@ function verdetto(s, C, ora) {
   const punti = Math.max(0, Math.min(100, Math.round((primo ? 40 : 0) + (primo ? (D.length > 1 ? (ok - 1) / (D.length - 1) : 1) * 40 : 0) + (primo ? Math.max(0, Math.min(10, (C.durata - m) * .8)) : 0) + 10 * s.prove.length / Object.keys(C.prove).length - aiuti * 2 - s.errori)));
   s.fase = 'fine'; s.fine = ora; s.esito = { punti, titolo: C.titoli.find(([n]) => punti >= n)[1], minuti: m, aiuti, errori: s.errori, risolto: ok === D.length, primo, risposte: D.map(d => ({ t: d.t, voi: d.opzioni.find(o => o[0] === s.scelta[d.id])[1], vero: d.opzioni.find(o => o[0] === d.giusta)[1], ok: s.scelta[d.id] === d.giusta })) };
 }
+const url = (C, n) => n && C.media?.[n] ? '/m/' + C.media[n] : null;
 /* ---- quello che ogni schermo può sapere ---- */
 export function vista(s, C, ruolo, ora = Date.now()) {
   const tel = ruolo !== 'tv', viva = ['gioco', 'accusa'].includes(s.fase), t = C.tappe.find(x => x.id === s.tappa), q = s.coda[0];
   const v = { ruolo, caso: { id: C.id, titolo: C.titolo, tema: C.tema || {} }, squadra: s.squadra, nomi: s.nomi, fase: s.fase, inizio: s.inizio, durata: C.durata * MIN, pausa: s.pausa, fermato: s.fermato, detti: s.detti.slice(-6), tappa: t ? { id: t.id, t: t.t, testo: riempi(t.testo, s, ora), n: C.tappe.indexOf(t) + 1, su: C.tappe.length } : null, ammessi: s.ammessi, chi: s.chi };
-  v.prove = s.prove.map(p => { const x = C.prove[p.id]; return { ...p, forma: x.forma || 'foglio' }; });
-  if (q) v.evento = tel ? q : { tipo: q.tipo, chi: q.tipo === 'chiamata' ? q.chi : '', a: q.a, su: q.su, righe: q.tipo === 'chiamata' && q.su ? q.righe : [] };
+  v.prove = s.prove.map(p => { const x = C.prove[p.id]; return { ...p, forma: x.forma || 'foglio', ...(url(C, x.img) ? { img: url(C, x.img) } : {}), ...(url(C, x.audio) ? { audio: url(C, x.audio) } : {}) }; });
+  if (!tel) { v.sfondo = url(C, 'sfondo'); v.brano = url(C, 'brano'); }
+  if (!tel) v.voci = Object.fromEntries(Object.entries(C.battute || {}).filter(([, n]) => url(C, n)).map(([t, n]) => [t, url(C, n)]));
+  const qa = q?.su ? url(C, C.eventi[q.id]?.audio) : null; if (q) v.evento = tel ? { ...q, audio: qa } : { audio: qa, tipo: q.tipo, chi: q.tipo === 'chiamata' ? q.chi : '', a: q.a, su: q.su, righe: q.tipo === 'chiamata' && q.su ? q.righe : [] };
   if (s.fase === 'attesa') { v.occorrente = C.occorrente || []; if (!tel) v.gettone = s.gettone; else v.codice = s.codice; }
   if (s.fase === 'apertura') v.apertura = C.apertura.map(x => riempi(x, s, ora));
   if (viva && tel) {
-    v.passi = Object.entries(C.passi).filter(([k]) => aperto(k, s, C, ora)).map(([k, p]) => ({ id: k, tipo: p.tipo, t: p.t, testo: riempi(p.testo, s, ora), nota: p.nota || '', mostra: p.mostra && { ...p.mostra, testo: riempi(p.mostra.testo, s, ora) }, opzioni: p.tipo === 'scelta' ? p.opzioni : p.tipo === 'ordine' ? p.voci : undefined, secondi: p.secondi, min: p.min, max: p.max, uguale: !!p.uguale, da: s.attese[k] || 0, fisico: FISICI.has(p.tipo), aiuti: p.aiuti.slice(0, s.aiuti[k] || 0), restano: p.aiuti.length - (s.aiuti[k] || 0) }));
+    v.passi = Object.entries(C.passi).filter(([k]) => aperto(k, s, C, ora)).map(([k, p]) => ({ id: k, tipo: p.tipo, t: p.t, testo: riempi(p.testo, s, ora), nota: p.nota || '', mostra: p.mostra && { ...p.mostra, testo: riempi(p.mostra.testo, s, ora) }, opzioni: p.tipo === 'scelta' ? p.opzioni : p.tipo === 'ordine' ? p.voci : undefined, secondi: p.secondi, min: p.min, max: p.max, uguale: !!p.uguale, da: s.attese[k] || 0, img: url(C, p.img) || undefined, fisico: FISICI.has(p.tipo), aiuti: p.aiuti.slice(0, s.aiuti[k] || 0), restano: p.aiuti.length - (s.aiuti[k] || 0) }));
     v.messaggi = s.messaggi; v.puoAccusare = puoAccusare(s, C, ora); v.codice = s.codice; v.fatti = Object.keys(s.passi).length;
   }
   if (viva && !tel) { v.messaggi = s.messaggi.slice(-1); v.attesa = Object.entries(s.attese).map(([k, da]) => ({ tipo: C.passi[k].tipo, da, secondi: C.passi[k].secondi }))[0] || null; }
-  if (viva && interroga(s, C, ora)) v.persone = Object.entries(C.persone.chi).map(([k, p]) => ({ id: k, nome: p.nome, chi: p.chi, eta: p.eta, voce: p.voce || 1, ammesso: s.ammessi.includes(k), dialogo: (s.dialoghi[k] || []).slice(tel ? -14 : -1).map(x => ({ q: x.q, r: x.r, prova: !!x.prova })) }));
+  if (viva && interroga(s, C, ora)) v.persone = Object.entries(C.persone.chi).map(([k, p]) => ({ id: k, nome: p.nome, chi: p.chi, eta: p.eta, voce: p.voce || 1, img: url(C, p.img || 'volto-' + k), ammesso: s.ammessi.includes(k), dialogo: (s.dialoghi[k] || []).slice(tel ? -14 : -1).map(x => ({ q: x.q, r: x.r, prova: !!x.prova })) }));
   if (s.fase === 'accusa') { v.accusa = C.accusa.domande.map(d => ({ id: d.id, t: d.t, opzioni: d.opzioni })); v.scelta = s.scelta; }
   if (s.fase === 'fine') { v.esito = s.esito; v.finale = C.finale.map(x => riempi(x, s, s.fine)); if (C.epilogo) { const a = domaniAlle(s.fine, C.epilogo.ore ?? 8); v.epilogo = ora >= a ? { testo: riempi(C.epilogo.testo, s, s.fine) } : { apre: a }; } }
   return v;

@@ -76,8 +76,26 @@ Stesso file JSON, con `"tipo": "festa"`. Le regole sono in `src/gioco/festa.js` 
 - `colpo`: come si uccide, detto a chi deve farlo
 - `foto`: nomi presi da `src/lib/foto.js`, dove ogni fotografia ha autore e licenza
 
-Tre varianti si accendono dal file: `buio` (salta la luce), `gemma` (un oggetto che passa di tasca in tasca), `recluta` (gli assassini possono far cambiare parte a qualcuno).
+- `numeri`: il momento in cui tutta la stanza fa la stessa cosa. Tre tipi: `ballo` (ci si accoppia prima che finisca la musica), `asta` (le squadre comprano lotti a scatola chiusa, vedi `lotti`), `controllo` (uno parla davanti a tutti, gli altri votano se mente). Ogni festa dovrebbe averne uno suo
+- `gesti`: cose vere da ottenere dagli altri. Ogni voce ha la richiesta e la frase di conferma, che finisce con «È vero?»
+- `frasi`: che cosa dice chi conduce quando qualcuno muore, squilla un telefono, salta la luce
+
+All’inizio ognuno riceve anche il segreto di un altro, senza sapere di chi è. Per questo ogni `segreto` deve far pensare al `mestiere` di chi lo nasconde.
+
+Tre varianti si accendono dal file: `buio` (gli atti in cui salta la luce), `gemma` (un oggetto che passa di tasca in tasca), `recluta` (gli assassini possono far cambiare parte a qualcuno).
 
 **Gli indizi non si scrivono.** Nascono dalle risposte vere degli ospiti e da chi ha parlato con chi. Il controllo gioca 24 serate finte e si ferma se una prova vera dice il falso o se un telefono riceve un segreto non suo.
 
 Prova nel browser: `npm run prova:festa <id> 30`.
+
+## Fotografie e voci
+
+I file stanno in `casi/materiali/<id>/<nome>.webp`, `.jpg` o `.mp3`, fuori dal repository. `npm run caso chiudi` li cifra in `public/n/m/` con un nome casuale: il telefono riceve l’indirizzo solo quando la partita ci arriva.
+
+- Una prova può avere `img` e `audio`, con il nome del file. Anche gli eventi hanno `audio`. I volti delle persone si chiamano `volto-<id>`, lo sfondo della TV `sfondo`.
+- `battute` collega una frase scritta al suo audio. La frase deve essere identica, senza parti che cambiano come `{squadra}`.
+- Nelle feste: `copertina`, `apertura`, `atto1`, `atto2`, `atto3`, `assemblea`, `fine`, `lotto1` e così via.
+
+Se un file manca, il gioco usa il testo o la fotografia d’archivio. Niente si rompe.
+
+**Una prova mostra fatti, non conclusioni.** Se il testo dice già che cosa significa, chi gioca non ha più niente da scoprire. Meglio due prove che si contraddicono.

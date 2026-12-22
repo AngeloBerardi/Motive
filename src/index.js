@@ -14,6 +14,7 @@ import { suona } from './gioco/indagine.js';
 import * as N from './pagine/indagini.js';
 import * as Z from './pagine/feste.js';
 import { foto } from './lib/foto.js';
+import { materiale } from './lib/contenuti.js';
 const STATICHE = /^\/(css|js|img|font|tel|co\/voce|co\/corvo)\//;
 const PUBBLICHE = ['/', '/casi/murder-at-christmas', '/casi/camera-oscura', '/come-funziona', '/domande', '/assistenza', '/privacy', '/condizioni', '/fotografie'];
 // Ogni rotta: metodo, percorso, livello (0 chiunque, 1 cliente, 2 gestione), funzione
@@ -36,7 +37,7 @@ async function servi(c) {
   if (via === '/robots.txt') return new Response(`User-agent: *\nDisallow: /i/\nDisallow: /regia/\nDisallow: /telefono/\nDisallow: /tv/\nDisallow: /co/\nDisallow: /f/\nDisallow: /partite\nDisallow: /gestione\nDisallow: /libreria\nDisallow: /serate\nDisallow: /conto\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   if (via === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PUBBLICHE, ...await P.pubblicati(c)].map(p => `<url><loc>${url.origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   if (via === '/api/co/ws') return O.presa(c);
-  if (via.startsWith('/foto/')) return foto(c, via.slice(6));
+  if (via.startsWith('/foto/')) return foto(c, via.slice(6)); if (via.startsWith('/m/')) return materiale(env, via.slice(3));
   if (via.startsWith('/api/co/img/')) return O.immagine(c, via.slice(12));
   if (!['GET', 'HEAD', 'POST'].includes(rq.method)) throw new Errore(405, 'Metodo non consentito.');
   // Le richieste che modificano qualcosa devono partire da questo sito

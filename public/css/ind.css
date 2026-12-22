@@ -40,3 +40,11 @@ body.ind-tv{height:100dvh;cursor:none}#palco{position:absolute;left:0;top:0;widt
 .accusa-tv{position:absolute;left:560px;right:110px;top:230px;display:grid;gap:34px;background:#05080ce6;padding:60px}.accusa-tv p{font:400 60px/1.2 Romanzo,serif}.accusa-tv small{font-size:32px;color:var(--luce)}
 .ind-tv #rete{position:absolute;z-index:9;left:50%;top:24px;transform:translateX(-50%);background:var(--chiaro);color:#14100a;padding:10px 28px}#soglia{position:fixed;inset:0;z-index:50;background:var(--fondo);display:grid;place-content:center;justify-items:center;cursor:default}#soglia img{width:min(300px,44vw)}#soglia .tasto{font-size:1.4rem;min-height:66px;background:var(--luce);color:#14100a;clip-path:none}
 @media(prefers-reduced-motion:reduce){.onde{animation:none;opacity:.6}.tamburo.toc i{animation-duration:.2s}}
+
+/* fotografie e voci tra le prove */
+.foto-prova{display:block;width:100%;padding:0;border:0;background:none;margin:.2rem 0 .8rem}.foto-prova img{display:block;width:100%;height:auto}.ingrandita{overflow:auto;max-height:68dvh;overscroll-behavior:contain}.ingrandita img{display:block;width:100%;height:auto}.ingrandita.vicina img{width:260%;max-width:none}
+#carta .con-foto{display:grid;grid-template-columns:auto 1fr;column-gap:36px;align-content:start}#carta .con-foto img{grid-row:1/9;max-height:560px;max-width:520px}
+.gente button img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 25%;margin-bottom:.5rem}
+#sfondo{position:absolute;inset:0}#sfondo img{width:100%;height:100%;object-fit:cover}#sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--fondo) 5%,#05080c66 60%,#05080c99)}
+#palco .parla-tv.con-volto{padding-left:620px}.con-volto img{position:absolute;left:110px;bottom:0;width:440px;height:580px;object-fit:cover;object-position:50% 20%}
+.ind-tv .con-foto{font-size:29px}

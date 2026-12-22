@@ -1,5 +1,5 @@
 // I contenuti riservati sono file cifrati accanto al sito: li apre solo il server, con la chiave CONTENT_KEY.
-import { Errore } from './base.js';
+import { Errore, intesta } from './base.js';
 let chiave = null, chiaveDa = null; const memoria = new Map();
 export async function byte(env, nome) {
   if (!env.CONTENT_KEY) throw new Errore(503, 'I contenuti del caso non sono ancora attivi su questo sito.');
@@ -18,11 +18,22 @@ export async function leggi(env, nome) {
 // Quale round serve per vedere una prova
 export const PROVE = { 'a-greg-giallo': 1, 'a-greg-orologio': 1, 'r-ire-braccialetto': 1, 'r-regali-ire': 1, 'x-nomi': 1, 'a-incendio': 2, 'a-scatola': 2, 'a-incendio2': 3, 'r-auto': 3, 'calici-1': 1, 'calici-2': 2, 'calici-3': 3 };
 
+// Immagini e voci dei casi: /m/<id>.<tipo>. L'id è un numero lungo che si riceve solo quando la partita ci arriva
+const TIPI = { webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
+export async function materiale(env, nome) {
+  const x = /^([a-z0-9]{20})\.(webp|jpg|mp3)$/.exec(nome); if (!x) throw new Errore(404, 'Materiale non trovato.'); const k = await apriChiave(env);
+  const r = await env.ASSETS.fetch(new Request(`https://contenuti.interno/n/m/${x[1]}.bin`)); if (!r.ok) throw new Errore(404, 'Materiale non trovato.'); const b = await r.arrayBuffer();
+  let d; try { d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(x[1]) }, k, b.slice(12)); } catch { throw new Errore(503, 'Il materiale non si apre.'); } return new Response(d, { headers: intesta({ 'Content-Type': TIPI[x[2]], 'Cache-Control': 'private, max-age=86400' }) });
+}
 // I casi del motore stanno in /n/, un file per caso, con una chiave loro: CASI_KEY. Così ogni gruppo di contenuti ha la sua.
 let chiaveCasi = null, casiDa = null; const casi = new Map();
-export async function leggiCaso(env, caso) {
+async function apriChiave(env) {
   if (!env.CASI_KEY) throw new Errore(503, 'Questo caso non è ancora attivo su questo sito.');
   if (casiDa !== env.CASI_KEY) { chiaveCasi = await crypto.subtle.importKey('raw', Uint8Array.from(atob(env.CASI_KEY.trim()), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); casiDa = env.CASI_KEY; casi.clear(); }
+  return chiaveCasi;
+}
+export async function leggiCaso(env, caso) {
+  await apriChiave(env);
   if (casi.has(caso)) return casi.get(caso);
   const r = await env.ASSETS.fetch(new Request(`https://contenuti.interno/n/${encodeURIComponent(caso)}.bin`)); if (!r.ok) throw new Errore(404, 'Caso non trovato.'); const b = await r.arrayBuffer();
   let t; try { t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(caso) }, chiaveCasi, b.slice(12)); } catch { throw new Errore(503, 'Il caso non si apre: la chiave del sito non è quella giusta.'); }

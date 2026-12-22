@@ -75,7 +75,7 @@ function battito() {
   setTimeout(battito, dur * 1000);
 }
 // Voce: una battuta alla volta, con la musica che si abbassa sotto
-const memoria = new Map(); const carica = n => { if (!memoria.has(n)) memoria.set(n, fetch(`/co/voce/${String(n).padStart(3, '0')}.mp3`).then(r => { if (!r.ok) throw new Error('voce'); return r.arrayBuffer(); }).then(b => A.ctx.decodeAudioData(b)).catch(() => { memoria.delete(n); return null; })); if (memoria.size > 30) memoria.delete(memoria.keys().next().value); return memoria.get(n); };
+const memoria = new Map(); const carica = n => { if (!memoria.has(n)) memoria.set(n, fetch(typeof n === 'string' ? n : `/co/voce/${String(n).padStart(3, '0')}.mp3`).then(r => { if (!r.ok) throw new Error('voce'); return r.arrayBuffer(); }).then(b => A.ctx.decodeAudioData(b)).catch(() => { memoria.delete(n); return null; })); if (memoria.size > 30) memoria.delete(memoria.keys().next().value); return memoria.get(n); };
 let suInizio = () => {}, suFine = () => {}; export const ascolta = (i, f) => { suInizio = i; suFine = f; };
 export const preparaVoci = l => { if (A.ctx) l.forEach(carica); };
 export const parlando = () => parla || coda.length > 0;
@@ -89,6 +89,12 @@ async function svolgi() {
   suFine(x); x.ok(); await new Promise(f => setTimeout(f, x.pausa ?? 320)); parla = false; svolgi();
 }
 const onda = new Uint8Array(512); export function livello() { if (!ampiezza || !parla) return 0; ampiezza.getByteTimeDomainData(onda); let m = 0; for (let i = 0; i < 512; i += 2) m = Math.max(m, Math.abs(onda[i] - 128)); return Math.min(1, m / 70); }
+// Un brano che gira finché serve; senza file, un valzer suonato qui
+let giro = 0, disco = null; export async function brano(url) {
+  const io = ++giro; if (disco) { try { disco.stop(); } catch { /* finito */ } disco = null; } if (!url || !pronto()) return; const b = url === true ? null : await carica(url); if (io !== giro) return;
+  if (b) { disco = A.ctx.createBufferSource(); disco.buffer = b; disco.loop = true; const g = A.ctx.createGain(); g.gain.value = 2; disco.connect(g); g.connect(mGain); disco.start(); return; }
+  const W = [[146.8, 349.2, 440, 587.3], [110, 329.6, 440, 554.4], [98, 293.7, 392, 466.2], [110, 277.2, 392, 659.3]]; for (let i = 0; io === giro; i++) { const t = T() + .05, a = W[Math.floor(i / 3) % 4], b3 = i % 3; if (b3 === 0) { nota({ t, f: a[0] / 2, d: .7, v: .8, tipo: 'triangle', verso: mGain }); nota({ t, f: a[1 + Math.floor(R() * 3)] * 2, d: 1.1, v: .28, verso: mGain, eco: .8 }); } else for (const f of a.slice(1)) nota({ t, f, d: .22, v: .13, tipo: 'triangle', verso: mGain, eco: .4 }); await new Promise(r => setTimeout(r, 400)); }
+}
 // Mormorio dei sospettati: sillabe senza parole, ognuno con la sua altezza
 export function mormora(altezza, lettera) {
   if (!pronto() || !/[aeiouàèéìòù]/i.test(lettera)) return; const c = A.ctx, t = T(), o = c.createOscillator(), g = c.createGain(), F = { a: [800, 1200], e: [500, 1800], i: [320, 2300], o: [450, 850], u: [340, 700] }[lettera.toLowerCase().normalize('NFD')[0]] || [600, 1200], f0 = 118 * altezza * (1 + (R() - .5) * .16);

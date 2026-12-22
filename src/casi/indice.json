@@ -5,7 +5,7 @@
   "titolo": "Chi abitava qui",
   "sotto": "La casa di Teresa",
   "giocatori": "2-5",
-  "durata": "55 minuti",
+  "durata": "65 minuti",
   "eta": "14+",
   "preparazione": "5 minuti",
   "img": "/img/chi-abitava-qui.webp",
@@ -42,7 +42,7 @@
   "preparazione": "10 minuti",
   "img": "/foto/diamante",
   "presenta": {
-   "descrizione": "Un diamante passa di tasca in tasca, qualcuno muore a ogni rilancio. Un’asta per 6-30 persone, con assassini estratti a sorte.",
+   "descrizione": "Un diamante passa di tasca in tasca, qualcuno muore a ogni rilancio. Aste vere, a squadre, per 6-30 persone. Gli assassini si estraggono a sorte.",
    "guida": "Il lotto tredici è sparito dalla teca. Ce l’ha uno di voi, forse senza saperlo. Chi uccide lo sta cercando.",
    "blocchi": [
     [
@@ -52,6 +52,10 @@
     [
      "Gli indizi siete voi",
      "Chi ha colpito ha le scarpe chiare? Suona uno strumento? Le prove parlano delle persone vere nella stanza, e a volte qualcuno le falsifica."
+    ],
+    [
+     "Si compra la verità",
+     "In ogni atto la TV mette all’asta un lotto: una busta, un’agenda bruciata, un cofanetto che forse è vuoto. Le squadre rilanciano dal telefono, a voce alta e senza sapere che cosa comprano."
     ]
    ],
    "avvertenze": "Si parla di delitti e di furti, senza scene esplicite. Diamante e spillone esistono solo sullo schermo: nessuno deve frugare nelle tasche di nessuno."
@@ -74,7 +78,7 @@
   "preparazione": "10 minuti",
   "img": "/foto/caux",
   "presenta": {
-   "descrizione": "Una valanga chiude la strada, l’hotel è pieno e qualcuno ha portato del veleno. Una festa da 6 a 30 persone, con assassini estratti a sorte.",
+   "descrizione": "Una valanga chiude la strada, l’orchestra suona e qualcuno ha portato del veleno. Una festa da 6 a 30 persone, con assassini estratti a sorte e un ballo da cui non conviene restare fuori.",
    "guida": "Nessuno sa chi ucciderà, nemmeno noi. Succede tutto stasera, tra le persone nella stanza: i delitti, le bugie, gli indizi.",
    "blocchi": [
     [
@@ -84,6 +88,10 @@
     [
      "Parlare è pericoloso",
      "Per scoprire qualcosa dovete incontrarvi e scambiarvi un codice. Ma il veleno passa proprio da lì: chi vi sorride potrebbe avervi appena salutato per sempre."
+    ],
+    [
+     "Quando parte la musica, si balla",
+     "A metà serata la TV suona un valzer. Avete poco più di un minuto per trovare qualcuno. Poi sullo schermo compare chi ha ballato con chi, e chi è rimasto da solo."
     ]
    ],
    "avvertenze": "Si parla di delitti, senza scene esplicite. Il veleno è solo sullo schermo: nei bicchieri mettete quello che volete, e nessuno tocca quello degli altri."
@@ -106,7 +114,7 @@
   "preparazione": "10 minuti",
   "img": "/foto/locomotiva",
   "presenta": {
-   "descrizione": "Un treno di spie, una frontiera all’alba e un’offerta difficile da rifiutare. Da 6 a 30 persone: chi è innocente adesso potrebbe non esserlo più tra un’ora.",
+   "descrizione": "Un treno di spie, una frontiera all’alba e un’offerta difficile da rifiutare. Da 6 a 30 persone: vince chi mente meglio, davanti a tutti.",
    "guida": "Su questo treno viaggiano agenti di tutti i servizi. Alcuni uccidono, altri comprano. E chiunque può cambiare parte.",
    "blocchi": [
     [
@@ -116,6 +124,10 @@
     [
      "Gli indizi siete voi",
      "Chi ha colpito preferisce il mare? Ha bevuto due caffè? Le prove parlano delle persone vere a bordo, e qualcuno ha interesse a confonderle."
+    ],
+    [
+     "Controllo documenti",
+     "A ogni fermata il treno sceglie una persona. Deve alzarsi e dire una cosa di sé: a volte è vera, a volte il telefono le ordina di mentire. Tutti votano, e la verità resta agli atti."
     ]
    ],
    "avvertenze": "Si parla di delitti e di spionaggio, senza scene esplicite. Le bugie sono parte del gioco: a serata finita, valgono zero."
