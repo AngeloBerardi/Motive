@@ -1,0 +1,99 @@
+body.mac-tv{margin:0;display:block;height:100dvh;overflow:hidden;background:#0d0507;color:#f1e8da;cursor:default}
+body.mac-tv main,body.mac-tv #app{padding:0;margin:0;max-width:none}
+.mac-tv #palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font:400 34px/1.35 Jost,sans-serif;background:#14070a}
+.mac-tv h1,.mac-tv h2,.mac-tv p,.mac-tv figure,.mac-tv ul{margin:0;padding:0;max-width:none}
+.mac-tv h1,.mac-tv h2{font-family:Jost,sans-serif;font-weight:500;line-height:1.04;color:#f7f0e4;text-wrap:balance}
+.mac-tv #fondo{position:absolute;inset:0;overflow:hidden}
+.mac-tv #fondo img{width:100%;height:100%;object-fit:cover;filter:blur(7px) brightness(.5) saturate(1.15);transform:scale(1.06);animation:respiro 40s ease-in-out infinite alternate}
+.mac-tv #fondo canvas{position:absolute;inset:0;width:100%;height:100%}
+.mac-tv #velo{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 32%,#2a0c1200 30%,#0d0406d9 100%),linear-gradient(#0d040600 55%,#0d0406f2 88%)}
+@keyframes respiro{to{transform:scale(1.16) translate(-1.5%,1%)}}
+.mac-tv #mezzo{position:absolute;left:0;right:0;top:0;bottom:280px}
+.mac-tv header{position:absolute;left:100px;top:70px;max-width:1200px}
+.mac-tv header h1{font-size:96px}.mac-tv header p{font:400 44px/1.3 Romanzo,serif;margin-top:14px}.mac-tv header small{display:block;color:#e8b96a;font-size:30px;margin-top:10px}
+.mac-tv .titolo{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:22px}
+.mac-tv .titolo h1{font-size:150px;font-weight:600;text-shadow:0 8px 60px #000}.mac-tv .titolo p{font:italic 400 56px/1.3 Romanzo,serif;color:#e8b96a}.mac-tv .titolo small{font-size:32px;color:#cdbfb0}
+.mac-tv .brindisi h1{animation:alza 6s ease-in-out infinite alternate}@keyframes alza{to{transform:translateY(-14px);text-shadow:0 0 80px #e8b96a66}}
+.mac-tv .grande{position:absolute;left:100px;top:400px;font:400 62px/1.35 Romanzo,serif}
+.mac-tv .cast{position:absolute;left:100px;right:100px;top:330px;display:grid;grid-template-columns:1fr 1fr;gap:90px}
+.mac-tv .cast h2,.mac-tv .bacheca h2,.mac-tv .busta h2{font-size:48px;color:#e8b96a;margin-bottom:18px}
+.mac-tv .cast ul{list-style:none;columns:2;column-gap:40px}
+.mac-tv .cast li{break-inside:avoid;padding:7px 0;animation:entra .5s both;animation-delay:calc(var(--i)*.14s)}
+.mac-tv .cast b{display:block;font-weight:500;font-size:34px;line-height:1.1}.mac-tv .cast span{font-size:25px;color:#c2b0a6}
+@keyframes entra{from{opacity:0;transform:translateX(-16px)}}
+.mac-tv .domanda{position:absolute;left:100px;top:280px;font:italic 400 64px/1.2 Romanzo,serif;max-width:1250px}
+.mac-tv .due{position:absolute;left:100px;width:1300px;top:420px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
+.mac-tv .bacheca .pezzi{display:flex;flex-wrap:wrap;gap:12px;min-height:148px;align-content:flex-start;background:#3a241699;border:10px solid #2a170e;padding:18px;box-shadow:inset 0 0 40px #0009}
+.mac-tv .bacheca i{width:52px;height:62px;background:#e9e1cf;transform:rotate(var(--g));box-shadow:0 6px 12px #0008;position:relative;animation:appunta .4s both}
+.mac-tv .bacheca i::before{content:'';position:absolute;top:-6px;left:19px;width:14px;height:14px;border-radius:50%;background:#b3263c}
+.mac-tv .bacheca i::after{content:'';position:absolute;inset:18px 8px 10px;background:repeating-linear-gradient(#0000 0 6px,#5b4b3c66 6px 8px)}
+@keyframes appunta{from{opacity:0;transform:scale(1.8) rotate(var(--g))}}
+.mac-tv .bacheca p{margin-top:14px}.mac-tv .bacheca p b{font-size:52px;font-weight:600}
+.mac-tv .busta{position:relative;height:250px;background:#e9e1cf;color:#2a1a12;padding:40px 44px;box-shadow:0 24px 50px #0009}
+.mac-tv .busta::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom right,#0000 49.6%,#0002 50%,#0000 50.4%),linear-gradient(to bottom left,#0000 49.6%,#0002 50%,#0000 50.4%)}
+.mac-tv .busta h2{color:#2a1a12}.mac-tv .busta p{font:400 34px Macchina,monospace;position:relative}
+.mac-tv .busta i{position:absolute;right:36px;bottom:28px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#d4475a,#8c1526 70%);box-shadow:0 8px 18px #0007;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+.mac-tv .busta.chiusa i{transform:scale(1)}
+.mac-tv #corvo{position:absolute;z-index:3;right:60px;top:40px;width:400px;height:360px;opacity:0;transition:opacity .8s}
+.mac-tv [data-fase=calici] #corvo,.mac-tv [data-fase=brindisi] #corvo,.mac-tv [data-fase=round] #corvo,.mac-tv [data-fase=verbale] #corvo,.mac-tv [data-fase=inizio] #corvo,.mac-tv [data-fase=prologo] #corvo{opacity:1}
+.mac-tv [data-fase=prologo] #corvo{width:260px;height:234px}.mac-tv [data-fase=brindisi] #corvo,.mac-tv [data-fase=inizio] #corvo{top:auto;bottom:310px;width:250px;height:225px}
+.mac-tv .a-carta #corvo{opacity:1;right:40px;top:520px;width:330px;height:300px}
+.mac-tv .a-carta #tavola{transform:translateY(400px)}.mac-tv .a-carta #mezzo{bottom:0}
+.mac-tv .foglio{position:absolute;left:300px;top:60px;width:1180px;max-height:960px;box-sizing:border-box;overflow:hidden;padding:70px 90px;font:400 36px/1.55 Macchina,monospace;rotate:-.4deg;animation:posa .6s both;scrollbar-width:none}
+.mac-tv .foglio p{margin:0 0 .8em}
+@keyframes posa{from{opacity:0;transform:translateY(60px) rotate(-3deg)}}
+.mac-tv .tv-codice{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px}
+.mac-tv .tv-codice h1{font-size:80px}.mac-tv .tv-codice output{display:flex;gap:26px;margin:18px}
+.mac-tv .tv-codice output i{width:34px;height:34px;border:3px solid #e8b96a;border-radius:50%}.mac-tv .tv-codice output i.si{background:#e8b96a}.mac-tv .tv-codice output.no i{border-color:#e0465a;background:#e0465a}
+.mac-tv .tasti{display:grid;grid-template-columns:repeat(3,150px);gap:14px}
+.mac-tv .tasti button{font:500 46px Jost,sans-serif;height:100px;background:#2b1a1ecc;border:1px solid #ffffff22;color:#f7f0e4;cursor:pointer}.mac-tv .tasti button[data-c=C]{font-size:26px}
+.mac-tv .tasti button:focus-visible,.mac-tv #accendi:focus-visible{outline:4px solid #e8b96a;outline-offset:3px}
+.mac-tv #tavola{position:absolute;z-index:2;left:60px;right:60px;bottom:24px;height:250px;display:flex;align-items:flex-end;justify-content:center;gap:12px;transition:transform .8s ease}
+.mac-tv #tavola::after{content:'';position:absolute;left:-60px;right:-60px;bottom:52px;height:3px;background:linear-gradient(90deg,#0000,#e8b96a55,#0000)}
+.mac-tv #tavola figure{flex:0 1 92px;min-width:0;display:grid;justify-items:center;position:relative;z-index:1}
+.mac-tv #tavola svg{width:60px;height:190px;overflow:visible;transform-origin:50% 94%;transition:transform .7s cubic-bezier(.55,0,.9,.5),filter .7s}
+.mac-tv #tavola .vetro{fill:#ffffff0a;stroke:#f3e9d8aa;stroke-width:1.6}.mac-tv #tavola .riflesso{fill:none;stroke:#fff9;stroke-width:2.4;stroke-linecap:round}
+.mac-tv #tavola .vino{fill:#e8b96acc;transform:translateY(var(--pieno,104px));transition:transform 1s linear}
+.mac-tv #tavola .bolla{fill:#fff8;animation:bolla 2.6s linear infinite;animation-delay:calc(var(--i)*-.37s)}.mac-tv #tavola .b2{animation-duration:3.3s}.mac-tv #tavola .b3{animation-duration:2.1s}
+@keyframes bolla{from{transform:translateY(0);opacity:1}to{transform:translateY(-58px);opacity:0}}
+.mac-tv [data-fase=inizio] #tavola .bolla,.mac-tv [data-fase=prologo] #tavola .bolla{display:none}
+.mac-tv #tavola figcaption{margin-top:8px;font:600 25px/1 Mano,cursive;color:#3a1c14;background:#eadfc6;padding:6px 8px 7px;rotate:calc((var(--i) - 8)*.4deg);white-space:nowrap;box-shadow:0 5px 10px #0008;transition:background .6s,color .6s}
+.mac-tv #tavola figure:nth-of-type(even) figcaption{translate:0 12px}
+.mac-tv #tavola .caduto svg{transform:rotate(86deg);filter:brightness(.55)}.mac-tv #tavola .caduto .vino,.mac-tv #tavola .caduto .bolla{display:none}
+.mac-tv #tavola .caduto figcaption{color:#8c1526;text-decoration:line-through;opacity:.75}
+.mac-tv #tavola .colpevole svg{filter:drop-shadow(0 0 16px #ff3a52)}.mac-tv #tavola .colpevole .vino{fill:#c22a42}.mac-tv #tavola .colpevole figcaption{background:#b3263c;color:#fff}
+.mac-tv #avviso{position:absolute;z-index:7;left:0;right:0;top:0;background:#e8b96a;color:#22140a;font:500 40px/1.3 Jost;padding:20px 60px;text-align:center}.mac-tv #avviso:empty{display:none}
+.mac-tv #buio{position:absolute;inset:0 0 280px;z-index:6;display:grid;place-items:center;background:#030101;opacity:0;pointer-events:none;transition:opacity .25s}
+.mac-tv .spento #buio{opacity:.97}.mac-tv .spento #corvo,.mac-tv .spento #mezzo{visibility:hidden}.mac-tv .spento #tavola{z-index:8}
+.mac-tv #buio h2{font:400 120px/1.1 Romanzo,serif}.mac-tv #buio h2.su{animation:compare 1s both}@keyframes compare{from{opacity:0;letter-spacing:.06em}}
+.mac-tv [data-fase=verita] #tavola{transform:translateY(400px)}.mac-tv [data-fase=verita] #mezzo{bottom:0}
+.mac-tv .capitolo{position:absolute;inset:0;display:grid;grid-template-columns:900px 1fr;gap:80px;padding:80px 100px;box-sizing:border-box;align-items:center}
+.mac-tv .capitolo.solo{grid-template-columns:1300px;justify-content:center}
+.mac-tv .racconto h1{font-size:76px;color:#e8b96a;margin-bottom:30px}.mac-tv .racconto p{font:400 40px/1.45 Romanzo,serif;margin-bottom:22px;animation:entra .9s both;animation-delay:calc(var(--i)*2.4s + .3s)}
+.mac-tv .racconto.fitto p{font-size:33px;line-height:1.4;margin-bottom:16px}
+.mac-tv .reperti{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-content:center}
+.mac-tv .reperti figure{background:#f4efe6;padding:14px 14px 46px;rotate:var(--g);box-shadow:0 30px 60px #000a;opacity:0;transform:translateY(50px) scale(1.06);transition:opacity .9s,transform .9s;transition-delay:calc(var(--i)*.9s)}
+.mac-tv .reperti figure.su{opacity:1;transform:none}
+.mac-tv .reperti img,.mac-tv .reperti video{display:block;height:780px;max-width:640px;object-fit:cover;width:auto}
+.mac-tv .reperti.n2 img,.mac-tv .reperti.n2 video{height:500px;width:310px}
+.mac-tv .reperti.n3 img,.mac-tv .reperti.n3 video{height:390px;width:300px}
+.mac-tv .confronto{position:absolute;inset:80px 100px}
+.mac-tv .confronto>h1{font-size:90px;color:#e8b96a}
+.mac-tv .confronto>div{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:36px}.mac-tv .confronto>div.una{grid-template-columns:1100px}
+.mac-tv .confronto h2{font-size:40px;margin-bottom:18px}
+.mac-tv .confronto .vero{font:500 46px/1.25 Romanzo,serif;background:#e9e1cf;color:#2a1a12;padding:26px 34px;min-height:120px;filter:blur(26px);opacity:.5;transition:filter 1s,opacity 1s}
+.mac-tv .confronto.svelato .vero{filter:none;opacity:1}
+.mac-tv .risposta{margin-top:30px;border-top:2px solid #e8b96a55;padding-top:16px}.mac-tv .risposta small{font-size:26px;color:#c2b0a6}.mac-tv .risposta p{font:400 36px/1.3 Macchina,monospace}
+.mac-tv .fine{bottom:auto;top:60px}.mac-tv .fine h1{font-size:120px}
+.mac-tv .gruppo{position:absolute;left:50%;top:400px;translate:-50% 0;background:#f4efe6;padding:14px;opacity:0;transition:opacity 1s}.mac-tv .gruppo.su{opacity:1}.mac-tv .gruppo img{display:block;height:370px}
+.mac-tv [data-fase=verita] #mezzo:has(.fine){bottom:0}.mac-tv [data-fase=verita]:has(.fine) #tavola{transform:none}
+.mac-tv #accendi{position:absolute;z-index:9;right:50px;top:auto;bottom:300px;font:500 36px Jost,sans-serif;background:#b3263c;color:#fff;border:0;padding:22px 40px;cursor:pointer;box-shadow:0 14px 40px #0009}
+.sulla-tv{margin:1.2rem 0}
+@media(prefers-reduced-motion:reduce){.mac-tv *{animation:none!important;transition:none!important}}
+.mac-tv #palco:has(#avviso:not(:empty)) #mezzo{top:76px}
+
+.mac-tv #fondo.scena img{filter:none;animation:avvicina 90s linear infinite alternate;transform:none}@keyframes avvicina{to{transform:scale(1.07)}}.mac-tv #fondo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.mac-tv #fondo video.su{opacity:1}.mac-tv .effetto.fuoco,.mac-tv .effetto.luce{mix-blend-mode:screen}
+.mac-tv #detto{position:absolute;z-index:4;left:100px;right:520px;bottom:320px;font:400 46px/1.35 Romanzo,serif;background:#0d0406e0;padding:18px 32px;opacity:0;transition:opacity .4s}.mac-tv #detto.su{opacity:1}
+.mac-tv #muta{position:absolute;z-index:9;right:50px;bottom:240px;font:500 26px Jost,sans-serif;background:#2b1a1e;color:#f1e8da;border:0;padding:12px 24px;cursor:pointer}.mac-tv #muta:focus-visible{outline:4px solid #e8b96a}
+.mac-tv .cast{transition:opacity .8s}.mac-tv .parla .cast{opacity:0}
+.mac-tv #detto{pointer-events:none}

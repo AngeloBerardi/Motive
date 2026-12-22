@@ -68,24 +68,47 @@ async function prova(c, s, r, x) {
   if (m && (m[1] || m[2])) { const n = b.byteLength, da = m[1] ? +m[1] : Math.max(0, n - +m[2]), al = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (da >= n || da > al) return new Response(null, { status: 416, headers: intesta({ 'Content-Range': `bytes */${n}` }) }); return new Response(b.slice(da, al + 1), { status: 206, headers: intesta({ ...h, 'Content-Range': `bytes ${da}-${al}/${n}` }) }); }
   return new Response(b, { headers: intesta(h) });
 }
-// Voci, fotografie e video della TV. Le lettere si ascoltano solo quando sono sullo schermo
-const TIPI_TV = { mp3: 'audio/mpeg', mp4: 'video/mp4', webp: 'image/webp' };
-async function materialeTv(c, x, t) {
-  const m = /^([a-z0-9-]{2,24})\.(mp3|mp4|webp)$/.exec(x || ''), l = m && /^lettera-(\d+)$/.exec(m[1]); if (!m) throw new Errore(404, 'Non trovato.');
-  if (l && (t.lettera !== +l[1] || (t.lettera === 12 && !t.aperta))) throw new Errore(423, 'Questa lettera è ancora chiusa.');
-  return new Response(await byte(c.env, `tv/${x}`), { headers: intesta({ 'Content-Type': TIPI_TV[m[2]], 'Cache-Control': 'private, max-age=86400' }) });
-}
 async function tv(c, k, a, x) {
   if (!/^[A-Z0-9]{6}$/.test(k)) throw new Errore(404, 'Codice non trovato.');
   if (a === 'stato' && !c.rq.headers.get('X-Rev')) await freno(c.env, 'tv|' + ip(c.rq), 60, 600);
   const s = await c.env.DB.prepare('SELECT * FROM serate WHERE tv_codice = ?').bind(k).first(); if (!s) throw new Errore(404, 'Codice non trovato.'); c.serata = s.id;
   const R = await leggi(c.env, 'regia'), t = statoTv(s);
   if (c.rq.method === 'POST' && a === 'codice') { await freno(c.env, 'tvcod|' + s.id, 60, 600); const d = await corpo(c.rq), ok = t.lettera === 12 && campo(d.codice, 8) === R.codici[2][1]; if (ok) await c.env.DB.batch([c.env.DB.prepare('UPDATE serate SET tv = ?, rev = rev + 1 WHERE id = ?').bind(JSON.stringify({ lettera: 12, aperta: true }), s.id)]); return json({ ok }); }
-  if (a === 'm') return materialeTv(c, x, t);
+  if (!c.rq.method.startsWith('POST') && a === 'media') return mediaSala(c, s, R, t, x);
   if (a !== 'stato') throw new Errore(404, 'Non trovato.');
   if (c.rq.headers.get('X-Rev') === String(s.rev)) return json(polso(s));
-  let lettera = null; if (t.lettera) { const l = R.ultime.find(x => x.n === t.lettera); lettera = t.lettera === 12 && !t.aperta ? { n: 12, chiusa: true } : { n: l.n, testo: l.testo }; }
-  const V = await leggi(c.env, 'tv'); return json({ ...polso(s), titolo: s.titolo, faseInfo: fasePubblica(R, s), scene: V.scene, frasi: V.frasi, durate: lettera?.testo ? { [lettera.n]: V.durate[lettera.n] } : {}, lettera, annuncio: (await annunci(c.env, s.id, 'x'))[0] || null });
+  let lettera = null; if (t.lettera) { const l = R.ultime.find(x => x.n === t.lettera); lettera = t.lettera === 12 && !t.aperta ? { n: 12, chiusa: true } : { n: l.n, testo: l.testo, voce: voceSala(c, k, R, 'lettera-' + l.n), dura: R.sala?.durate?.['lettera-' + l.n] || 0 }; }
+  return json({ ...polso(s), titolo: s.titolo, faseInfo: fasePubblica(R, s), lettera, annuncio: (await annunci(c.env, s.id, 'x'))[0] || null, ...await sala(c, k, s, R, t) });
+}
+// Quello che la sala mostra oltre a fase e lettere: chi c'è, quanto lavorano le famiglie e, solo alla fine, la verità
+const voceSala = (c, k, R, n) => R.sala?.voci?.[n] ? `/api/tv/${k}/media/voce-${n}` : null;
+async function sala(c, k, s, R, t) {
+  const [B, I, conta, verb] = await Promise.all([leggi(c.env, 'base'), invitatiDi(c.env, s.id),
+    c.env.DB.prepare('SELECT fam, COUNT(*) AS n FROM bacheca WHERE serata = ? GROUP BY fam').bind(s.id).all(),
+    Promise.all(['M', 'C'].map(f => verbale(c.env, s.id, f)))]);
+  const n = Object.fromEntries(conta.results.map(x => [x.fam, x.n]));
+  const tavola = B.personaggi.map(p => { const i = I.find(y => y.personaggio === p.id); return { id: p.id, nome: p.nome, fam: p.fam, chi: i && presente(i) ? i.nome : null, vittima: s.fase >= 5 && p.tipo === 'vittima' }; });
+  const f = R.fasi[s.fase].id, out = { frasi: Object.fromEntries([f, 'minuto', 'cinque', 'scaduto', 'chiusa'].filter(x => R.sala?.voci?.['fase-' + x]).map(x => [x, { t: R.sala.frasi[x] || '', voce: voceSala(c, k, R, 'fase-' + x) }])), scene: R.sala?.scene?.[s.fase < 2 ? 'attesa' : f] ? Object.fromEntries(Object.entries(R.sala.scene[s.fase < 2 ? 'attesa' : f]).map(([a, b]) => [a, a === 'effetto' ? b : `/api/tv/${k}/media/${b}`])) : null, tavola, prove: { M: n.M || 0, C: n.C || 0 }, consegnati: { M: !!verb[0].inviato, C: !!verb[1].inviato } };
+  if (s.fase < 10) return out;
+  const via = x => `/api/tv/${k}/media/${x}`, passi = [];
+  for (const riga of R.verita) { if (riga.startsWith('## ')) { const titolo = riga.slice(3); passi.push({ tipo: 'capitolo', t: titolo, testo: [], media: (R.sala?.capitoli?.[titolo] || []).map(x => ({ url: via(x), video: x.endsWith('.mp4') })), voce: voceSala(c, k, R, 'verita-' + (passi.length + 1)) }); } else passi.at(-1)?.testo.push(riga); }
+  const chiavi = ['chi', 'arma', 'traccia', 'movente'];
+  R.verbale.forEach(([voce, r, a], i) => {
+    const famiglie = Object.fromEntries(['M', 'C'].map((f, j) => { const d = verb[j].dati; return [f, i < 4 ? [d['rebecca_' + chiavi[i]] || '', d['alessio_' + chiavi[i]] || ''] : i === 4 ? [d.doppio || ''] : [d.corvo || '', d.complice || '']]; }));
+    passi.push({ tipo: 'riga', t: voce, rebecca: r, alessio: a, famiglie });
+  });
+  return { ...out, passi, passo: Math.min(t.passo || 0, passi.length - 1), colpevoli: R.sala?.colpevoli || [], foto: s.foto ? via('gruppo') : null };
+}
+async function mediaSala(c, s, R, t, x) {
+  const testa = tipo => ({ headers: intesta({ 'Content-Type': tipo, 'Cache-Control': 'private, max-age=3600' }) });
+  const voce = /^voce-(lettera|verita)-(\d+)$/.exec(x || '');
+  if (voce) { if (voce[1] === 'lettera' ? t.lettera !== +voce[2] : s.fase < 10) throw new Errore(404, 'Non ancora.'); return new Response(await byte(c.env, `media/${x}.mp3`), testa('audio/mpeg')); }
+  const frase = /^voce-fase-([a-z0-9]+)$/.exec(x || ''); if (frase) { if (!R.sala?.voci?.['fase-' + frase[1]]) throw new Errore(404, 'Non trovato.'); return new Response(await byte(c.env, `media/${x}.mp3`), testa('audio/mpeg')); }
+  const sc = R.sala?.scene?.[s.fase < 2 ? 'attesa' : R.fasi[s.fase].id]; if (sc && (x === sc.foto || x === sc.video)) return new Response(await byte(c.env, 'media/' + x), testa(x.endsWith('.mp4') ? 'video/mp4' : 'image/webp'));
+  if (s.fase < 10) throw new Errore(404, 'Non ancora.');
+  if (x === 'gruppo' && s.foto) return new Response(Uint8Array.from(atob(s.foto), z => z.charCodeAt(0)), testa('image/jpeg'));
+  if (!Object.values(R.sala?.capitoli || {}).flat().includes(x)) throw new Errore(404, 'Materiale non trovato.');
+  return new Response(await byte(c.env, 'media/' + x), testa(x.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg'));
 }
 async function regia(c, sid, a, x) {
   const s = await permessoRegia(c.env, c.rq, c.utente, sid), DB = c.env.DB, post = c.rq.method === 'POST'; c.serata = s.id;
@@ -104,6 +127,7 @@ async function regia(c, sid, a, x) {
     const l = R.fasi[n].lettera, t = n > s.fase ? (l && l !== 13 ? { lettera: l } : {}) : statoTv(s);
     await DB.prepare('UPDATE serate SET fase = ?, fase_da = ?, tv = ?, chiusa = ?, rev = rev + 1 WHERE id = ?').bind(n, adesso(), JSON.stringify(n === s.fase ? statoTv(s) : t), n === 11 ? adesso() : null, sid).run(); return json({ ok: true });
   }
+  if (a === 'tv' && d.passo !== undefined) { const p = +d.passo; if (s.fase < 10 || !Number.isInteger(p) || p < 0 || p > 30) throw new Errore(422, 'Passo non valido.'); await DB.prepare('UPDATE serate SET tv = ?, rev = rev + 1 WHERE id = ?').bind(JSON.stringify({ passo: p }), sid).run(); return json({ ok: true }); }
   if (a === 'tv') { const l = +d.lettera || 0; if (l && ![10, 11, 12, 13].includes(l)) throw new Errore(422, 'Lettera non valida.'); await DB.prepare('UPDATE serate SET tv = ?, rev = rev + 1 WHERE id = ?').bind(JSON.stringify(l ? { lettera: l, aperta: !!d.aperta } : {}), sid).run(); return json({ ok: true }); }
   if (a === 'annuncio' || a === 'aiuto') {
     let t = campo(d.testo, 280); if (a === 'aiuto') { const x = R.aiuti.find(y => y.id === d.id); t = x?.gradi[Math.min(3, Math.max(1, +d.grado || 1)) - 1]; }
