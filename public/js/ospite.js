@@ -6,6 +6,8 @@ const chi = id => D.personaggi.find(p => p.id === id);
 const nomeDi = id => { const p = chi(id); return p ? p.nome + ' ' + p.cognome : id; };
 const lista = a => `<ul>${(a || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const sez = (t, c) => c ? `<section><h3>${t}</h3>${c}</section>` : '';
+// Le parti lunghe della scheda si aprono con un tocco e restano come le hai lasciate
+const apre = (t, c, su) => { if (!c) return ''; const a = memoria.leggi(K + '.parti', {})[t] ?? su; return `<details class="parte" data-parte="${esc(t)}" ${a ? 'open' : ''}><summary><h3>${t}</h3></summary><div>${c}</div></details>`; };
 function testa() {
   const p = chi(D.io.id), f = D.faseInfo;
   return `<header class="tessera"><div><h1>${esc(p.nome)} <span>${esc(p.cognome)}</span></h1><p>${esc(p.ruolo)}</p></div><button class="tondo" data-copri aria-label="Copri lo schermo">Copri</button></header>${f.n >= 2 && f.n < 11 ? `<p class="ora-storia"><b>${esc(f.t)}</b>${f.ora ? ` · nella storia sono le ${f.ora}` : ''}${f.domanda ? `<span>${esc(f.domanda)}</span>` : ''}</p>` : ''}`;
@@ -25,7 +27,7 @@ function io() {
   if (D.io.regia) return `${D.faseInfo.n < 2 ? invito() : ''}<section class="alla-regia"><h2>Conduci tu</h2><p>Il tuo personaggio muore al brindisi. Dopo diventi uno spirito e guidi il gioco dalla regia.</p><a class="tasto" href="/i/${g}/regia">Apri la regia</a></section>${sez('Chi sei', pare(s.sei))}${sez('Da vivi', `<ol class="orari">${s.copione.map(([q, x]) => `<li><b>${esc(q)}</b><p>${esc(x)}</p></li>`).join('')}</ol>`)}${sez('Da spiriti', `<ol class="orari">${s.spirito.map(([q, x]) => `<li><b>${esc(q)}</b><p>${esc(x)}</p></li>`).join('')}</ol>`)}`;
   const b = BUSTE.map(busta).join('');
   const carte = `<div class="carte">${[['mezzo', 'Mezzo'], ['traccia', 'Traccia']].flatMap(([k, n]) => s.carte[k].map(([t, d]) => `<div class="carta ${k}"><small>${n}</small><b>${esc(t)}</b><p>${esc(d)}</p></div>`)).join('')}</div>`;
-  const scheda = `<div class="breve">${s.breve.map(([t, x]) => `<div><h4>${esc(t)}</h4><p>${esc(x)}</p></div>`).join('')}</div>${sez('Chi sei', pare(s.sei))}${sez('Il tuo segreto', pare(s.segreto))}${sez('Che cosa sai', pare(s.sai))}${sez('Che cosa non sai', pare(s.nonsai))}${sez('Che cosa vuoi', pare(s.vuoi))}${sez('Le persone intorno a te', `<dl class="gente">${s.persone.map(([p, x]) => `<div><dt>${esc(nomeDi(p))}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`)}${sez('Come recitare', pare(s.recita) + `<ul class="frasi">${s.frasi.map(f => `<li>«${esc(f)}»</li>`).join('')}</ul>`)}${sez('Come vestirti', lista(s.indossa))}${sez('Se ti chiedono', `<dl class="gente">${s.domande.map(([q, r]) => `<div><dt>${esc(q)}</dt><dd>«${esc(r)}»</dd></div>`).join('')}</dl>`)}${sez('Le tue quattro carte', carte)}`;
+  const scheda = `<div class="breve">${s.breve.map(([t, x]) => `<div><h4>${esc(t)}</h4><p>${esc(x)}</p></div>`).join('')}</div>${apre('Chi sei', pare(s.sei), true)}${apre('Il tuo segreto', pare(s.segreto), true)}${apre('Che cosa sai', pare(s.sai))}${apre('Che cosa non sai', pare(s.nonsai))}${apre('Che cosa vuoi', pare(s.vuoi))}${apre('Le persone intorno a te', `<dl class="gente">${s.persone.map(([p, x]) => `<div><dt>${esc(nomeDi(p))}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`)}${apre('Come recitare', pare(s.recita) + `<ul class="frasi">${s.frasi.map(f => `<li>«${esc(f)}»</li>`).join('')}</ul>`)}${apre('Come vestirti', lista(s.indossa))}${apre('Se ti chiedono', `<dl class="gente">${s.domande.map(([q, r]) => `<div><dt>${esc(q)}</dt><dd>«${esc(r)}»</dd></div>`).join('')}</dl>`)}${sez('Le tue quattro carte', carte)}`;
   const presto = D.faseInfo.n < 2;
   return presto ? `${invito()}${scheda}<section><h3>Le buste</h3>${b}</section>` : `<section><h3>Le tue buste</h3>${b}</section>${scheda}`;
 }
@@ -72,3 +74,5 @@ document.addEventListener('submit', async e => {
   if (b) b.disabled = false; if (ok) { document.activeElement?.blur(); await carica(true).catch(x => dillo(x.message, true)); disegna(true); }
 });
 try { await carica(); segui(async () => { const p = await chiedi(`i/${g}/polso`); if (p.rev !== D.rev) { const f = D.faseInfo.n; await carica(true); if (D.faseInfo.n > f && !coperta) dillo(`Si passa a: ${D.faseInfo.t}`); } }, () => D.faseInfo.n < 2 || D.faseInfo.n > 10 ? 60000 : 12000, 'i/' + g); } catch (e) { finito(e.message); }
+
+document.addEventListener('toggle', e => { const p = e.target.dataset?.parte; if (!p) return; const v = memoria.leggi(K + '.parti', {}); v[p] = e.target.open; memoria.metti(K + '.parti', v); }, true);

@@ -68,16 +68,24 @@ async function prova(c, s, r, x) {
   if (m && (m[1] || m[2])) { const n = b.byteLength, da = m[1] ? +m[1] : Math.max(0, n - +m[2]), al = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (da >= n || da > al) return new Response(null, { status: 416, headers: intesta({ 'Content-Range': `bytes */${n}` }) }); return new Response(b.slice(da, al + 1), { status: 206, headers: intesta({ ...h, 'Content-Range': `bytes ${da}-${al}/${n}` }) }); }
   return new Response(b, { headers: intesta(h) });
 }
-async function tv(c, k, a) {
+// Voci, fotografie e video della TV. Le lettere si ascoltano solo quando sono sullo schermo
+const TIPI_TV = { mp3: 'audio/mpeg', mp4: 'video/mp4', webp: 'image/webp' };
+async function materialeTv(c, x, t) {
+  const m = /^([a-z0-9-]{2,24})\.(mp3|mp4|webp)$/.exec(x || ''), l = m && /^lettera-(\d+)$/.exec(m[1]); if (!m) throw new Errore(404, 'Non trovato.');
+  if (l && (t.lettera !== +l[1] || (t.lettera === 12 && !t.aperta))) throw new Errore(423, 'Questa lettera è ancora chiusa.');
+  return new Response(await byte(c.env, `tv/${x}`), { headers: intesta({ 'Content-Type': TIPI_TV[m[2]], 'Cache-Control': 'private, max-age=86400' }) });
+}
+async function tv(c, k, a, x) {
   if (!/^[A-Z0-9]{6}$/.test(k)) throw new Errore(404, 'Codice non trovato.');
   if (a === 'stato' && !c.rq.headers.get('X-Rev')) await freno(c.env, 'tv|' + ip(c.rq), 60, 600);
   const s = await c.env.DB.prepare('SELECT * FROM serate WHERE tv_codice = ?').bind(k).first(); if (!s) throw new Errore(404, 'Codice non trovato.'); c.serata = s.id;
   const R = await leggi(c.env, 'regia'), t = statoTv(s);
   if (c.rq.method === 'POST' && a === 'codice') { await freno(c.env, 'tvcod|' + s.id, 60, 600); const d = await corpo(c.rq), ok = t.lettera === 12 && campo(d.codice, 8) === R.codici[2][1]; if (ok) await c.env.DB.batch([c.env.DB.prepare('UPDATE serate SET tv = ?, rev = rev + 1 WHERE id = ?').bind(JSON.stringify({ lettera: 12, aperta: true }), s.id)]); return json({ ok }); }
+  if (a === 'm') return materialeTv(c, x, t);
   if (a !== 'stato') throw new Errore(404, 'Non trovato.');
   if (c.rq.headers.get('X-Rev') === String(s.rev)) return json(polso(s));
   let lettera = null; if (t.lettera) { const l = R.ultime.find(x => x.n === t.lettera); lettera = t.lettera === 12 && !t.aperta ? { n: 12, chiusa: true } : { n: l.n, testo: l.testo }; }
-  return json({ ...polso(s), titolo: s.titolo, faseInfo: fasePubblica(R, s), lettera, annuncio: (await annunci(c.env, s.id, 'x'))[0] || null });
+  const V = await leggi(c.env, 'tv'); return json({ ...polso(s), titolo: s.titolo, faseInfo: fasePubblica(R, s), scene: V.scene, frasi: V.frasi, durate: lettera?.testo ? { [lettera.n]: V.durate[lettera.n] } : {}, lettera, annuncio: (await annunci(c.env, s.id, 'x'))[0] || null });
 }
 async function regia(c, sid, a, x) {
   const s = await permessoRegia(c.env, c.rq, c.utente, sid), DB = c.env.DB, post = c.rq.method === 'POST'; c.serata = s.id;
@@ -117,7 +125,7 @@ async function regia(c, sid, a, x) {
   throw new Errore(404, 'Azione non trovata.');
 }
 async function smista(c, [chi, k, a, x]) {
-  if (chi === 'i') return invito(c, k, a, x); if (chi === 't') return telefono(c, k, a, x); if (chi === 'tv') return tv(c, k, a); if (chi === 'regia') return regia(c, k, a, x);
+  if (chi === 'i') return invito(c, k, a, x); if (chi === 't') return telefono(c, k, a, x); if (chi === 'tv') return tv(c, k, a, x); if (chi === 'regia') return regia(c, k, a, x);
   throw new Errore(404, 'Non trovato.');
 }
 // Collegamento che avvisa quando la serata cambia: chi può leggere una pagina può anche ascoltarla

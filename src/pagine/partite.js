@@ -67,6 +67,6 @@ export async function immagine(c, n) {
   const k = c.url.searchParams.get('k'), g = c.url.searchParams.get('g'), p = k ? await daCodice(c.env, k) : g ? await daGettone(c.env, g) : null;
   if (!p || p.prodotto !== CO.id || !/^[a-z0-9-]{3,20}$/.test(n)) throw new Errore(404, 'Immagine non trovata.');
   if (!await sala(c.env, p).puo(n)) throw new Errore(423, 'Questa immagine si apre più avanti.');
-  return new Response(await byte(c.env, `co/img/${n}.webp`), { headers: intesta({ 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }) });
+  const v = n.startsWith('v-'); return new Response(await byte(c.env, `co/img/${n}.${v ? 'mp4' : 'webp'}`), { headers: intesta({ 'Content-Type': v ? 'video/mp4' : 'image/webp', 'Cache-Control': 'private, max-age=86400' }) });
 }
 export { data, euro };
