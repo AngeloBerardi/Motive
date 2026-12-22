@@ -150,3 +150,4 @@ table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;v
 .sala-mostra img{display:block;width:100%;height:auto;border:10px solid #000;box-shadow:0 30px 60px #000a}.sala-mostra figcaption{margin-top:.8rem;opacity:.75;font-style:italic;font-family:Romanzo,serif}.sala-mostra{margin:0}
 .orario{list-style:none;padding:0;margin:0}.orario li{display:grid;grid-template-columns:4.5rem 1fr;gap:1rem;padding:.75rem 0;border-top:1px solid #ffffff1f}.orario time{font-family:Macchina,monospace;color:var(--accento)}.orario b{display:block;font-weight:500}.orario span{opacity:.75}
 @media(prefers-reduced-motion:reduce){.copertina-img img{transition:none}}
+#casi{scroll-margin-top:5.5rem}
