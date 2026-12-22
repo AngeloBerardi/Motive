@@ -45,6 +45,6 @@ body.ind-tv{height:100dvh;cursor:none}#palco{position:absolute;left:0;top:0;widt
 .foto-prova{display:block;width:100%;padding:0;border:0;background:none;margin:.2rem 0 .8rem}.foto-prova img{display:block;width:100%;height:auto}.ingrandita{overflow:auto;max-height:68dvh;overscroll-behavior:contain}.ingrandita img{display:block;width:100%;height:auto}.ingrandita.vicina img{width:260%;max-width:none}
 #carta .con-foto{display:grid;grid-template-columns:auto 1fr;column-gap:36px;align-content:start}#carta .con-foto img{grid-row:1/9;max-height:560px;max-width:520px}
 .gente button img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 25%;margin-bottom:.5rem}
-#sfondo{position:absolute;inset:0}#sfondo img{width:100%;height:100%;object-fit:cover}#sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--fondo) 5%,#05080c66 60%,#05080c99)}
+#sfondo{position:absolute;inset:0}#sfondo img{width:100%;height:100%;object-fit:cover;filter:brightness(1.55)}#sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--fondo) 2%,#05080c55 55%,#05080c33)}
 #palco .parla-tv.con-volto{padding-left:620px}.con-volto img{position:absolute;left:110px;bottom:0;width:440px;height:580px;object-fit:cover;object-position:50% 20%}
 .ind-tv .con-foto{font-size:29px}
