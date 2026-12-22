@@ -5,9 +5,10 @@ const MIN = 60000, FUSO = 'Europe/Rome';
 export const TIPI = {
   parola: 'scrivere una parola', numero: 'scrivere un numero', scelta: 'scegliere una risposta', ordine: 'mettere in ordine',
   oggetto: 'adottare o ritrovare un oggetto di casa dal codice a barre', misura: 'cronometrare un gesto vero', ritmo: 'battere un ritmo',
+  cerca: 'trovare i dettagli in una fotografia',
   silenzio: 'stare zitti davvero', coperto: 'girare il telefono a faccia in giù e parlarsi',
 };
-export const FISICI = new Set(['oggetto', 'misura', 'ritmo', 'silenzio', 'coperto']);
+export const FISICI = new Set(['cerca', 'oggetto', 'misura', 'ritmo', 'silenzio', 'coperto']);
 export const EVENTI = new Set(['chiamata', 'messaggio', 'privato', 'voce']);
 export const piano = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const lista = x => x == null ? [] : Array.isArray(x) ? x : [x];
@@ -128,6 +129,10 @@ export function mossa(s, C, m, ora = Date.now()) {
     case 'rotto': if (s.attese[m.id]) { delete s.attese[m.id]; s.ultimo = ora; } return E;
     case 'risposta': {
       if (!viva || !p || !aperto(m.id, s, C, ora)) return E; s.ultimo = ora;
+      if (p.tipo === 'cerca') { // il dito indica un punto della fotografia, in centesimi di larghezza e di altezza
+        const [x, y] = String(m.v ?? '').split(',').map(Number), l = (s.trovati ||= {})[m.id] ||= [], n = p.punti.map((q, i) => [Math.hypot(q.x - x, (q.y - y) * (p.alta || 1)) / q.r, i]).filter(q => q[0] <= 1).sort((a, b) => a[0] - b[0])[0]; if (!n) return no('Qui non c’è niente di strano. O forse sì, ma non è questo.');
+        if (l.includes(n[1])) return no('Questo lo avete già guardato.'); l.push(n[1]); if (p.punti.every((q, i) => !q.serve || l.includes(i))) risolvi(s, C, m.id, ora, E); else E.push({ e: 'trovato', id: m.id }); return scatta(s, C, ora, E);
+      }
       if (['silenzio', 'coperto'].includes(p.tipo)) { if (!s.attese[m.id] || ora - s.attese[m.id] < p.secondi * 1000 - 1500) return no('Non ancora.'); }
       else {
         const v = Array.isArray(m.v) ? m.v.slice(0, 40).map(x => typeof x === 'number' ? x : String(x).slice(0, 60)) : String(m.v ?? '').slice(0, 80);
@@ -166,14 +171,14 @@ const url = (C, n) => n && C.media?.[n] ? '/m/' + C.media[n] : null;
 export function vista(s, C, ruolo, ora = Date.now()) {
   const tel = ruolo !== 'tv', viva = ['gioco', 'accusa'].includes(s.fase), t = C.tappe.find(x => x.id === s.tappa), q = s.coda[0];
   const v = { ruolo, caso: { id: C.id, titolo: C.titolo, tema: C.tema || {} }, squadra: s.squadra, nomi: s.nomi, fase: s.fase, inizio: s.inizio, durata: C.durata * MIN, pausa: s.pausa, fermato: s.fermato, detti: s.detti.slice(-6), tappa: t ? { id: t.id, t: t.t, testo: riempi(t.testo, s, ora), n: C.tappe.indexOf(t) + 1, su: C.tappe.length } : null, ammessi: s.ammessi, chi: s.chi };
-  v.prove = s.prove.map(p => { const x = C.prove[p.id]; return { ...p, forma: x.forma || 'foglio', ...(url(C, x.img) ? { img: url(C, x.img) } : {}), ...(url(C, x.audio) ? { audio: url(C, x.audio) } : {}) }; });
+  v.prove = s.prove.map(p => { const x = C.prove[p.id]; return { ...p, forma: x.forma || 'foglio', ...(url(C, x.img) ? { img: url(C, x.img) } : {}), ...(url(C, x.audio) ? { audio: url(C, x.audio) } : {}), ...(tel && x.pagine ? { pagine: x.pagine.map(q => ({ t: riempi(q.t, s, p.ora), testo: riempi(q.testo, s, p.ora), nota: q.nota || '' })) } : {}), ...(tel && x.nastro ? { nastro: x.nastro.map(q => ({ chi: q.chi, testo: q.testo, audio: url(C, q.audio) || '' })) } : {}) }; });
   if (!tel) { v.sfondo = url(C, 'sfondo'); v.vivo = { ...(url(C, 'video-sfondo') ? { video: url(C, 'video-sfondo') } : {}), ...(C.effetto ? { effetto: C.effetto } : {}) }; v.brano = url(C, 'brano'); }
   if (!tel) v.voci = Object.fromEntries(Object.entries(C.battute || {}).filter(([, n]) => url(C, n)).map(([t, n]) => [t, url(C, n)]));
   const qa = q?.su ? url(C, C.eventi[q.id]?.audio) : null; if (q) v.evento = tel ? { ...q, audio: qa } : { audio: qa, tipo: q.tipo, chi: q.tipo === 'chiamata' ? q.chi : '', a: q.a, su: q.su, righe: q.tipo === 'chiamata' && q.su ? q.righe : [] };
   if (s.fase === 'attesa') { v.occorrente = C.occorrente || []; if (!tel) v.gettone = s.gettone; else v.codice = s.codice; }
   if (s.fase === 'apertura') v.apertura = C.apertura.map(x => riempi(x, s, ora));
   if (viva && tel) {
-    v.passi = Object.entries(C.passi).filter(([k]) => aperto(k, s, C, ora)).map(([k, p]) => ({ id: k, tipo: p.tipo, t: p.t, testo: riempi(p.testo, s, ora), nota: p.nota || '', mostra: p.mostra && { ...p.mostra, testo: riempi(p.mostra.testo, s, ora) }, opzioni: p.tipo === 'scelta' ? p.opzioni : p.tipo === 'ordine' ? p.voci : undefined, secondi: p.secondi, min: p.min, max: p.max, uguale: !!p.uguale, da: s.attese[k] || 0, img: url(C, p.img) || undefined, fisico: FISICI.has(p.tipo), aiuti: p.aiuti.slice(0, s.aiuti[k] || 0), restano: p.aiuti.length - (s.aiuti[k] || 0) }));
+    v.passi = Object.entries(C.passi).filter(([k]) => aperto(k, s, C, ora)).map(([k, p]) => ({ id: k, tipo: p.tipo, t: p.t, testo: riempi(p.testo, s, ora), nota: p.nota || '', mostra: p.mostra && { ...p.mostra, testo: riempi(p.mostra.testo, s, ora) }, opzioni: p.tipo === 'scelta' ? p.opzioni : p.tipo === 'ordine' ? p.voci : undefined, secondi: p.secondi, min: p.min, max: p.max, uguale: !!p.uguale, da: s.attese[k] || 0, img: url(C, p.img) || undefined, ...(p.tipo === 'cerca' ? { trovati: (s.trovati?.[k] || []).map(i => ({ x: p.punti[i].x, y: p.punti[i].y, t: p.punti[i].t, serve: !!p.punti[i].serve })), mancano: p.punti.filter((q, i) => q.serve && !s.trovati?.[k]?.includes(i)).length } : {}), fisico: FISICI.has(p.tipo), aiuti: p.aiuti.slice(0, s.aiuti[k] || 0), restano: p.aiuti.length - (s.aiuti[k] || 0) }));
     v.messaggi = s.messaggi; v.puoAccusare = puoAccusare(s, C, ora); v.codice = s.codice; v.fatti = Object.keys(s.passi).length;
   }
   if (viva && !tel) { v.messaggi = s.messaggi.slice(-1); v.attesa = Object.entries(s.attese).map(([k, da]) => ({ tipo: C.passi[k].tipo, da, secondi: C.passi[k].secondi }))[0] || null; }

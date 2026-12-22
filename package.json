@@ -17,7 +17,8 @@
     "prova:motore": "node --test prove/motore.test.mjs",
     "prova:indagine": "node prove/indagine.mjs",
     "prova:festa": "node prove/festa.mjs",
-    "pubblica": "node strumenti/pubblica.mjs"
+    "pubblica": "node strumenti/pubblica.mjs",
+    "kit": "node strumenti/kit.mjs"
   },
   "engines": {
     "node": ">=22"

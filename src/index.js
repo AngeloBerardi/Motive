@@ -16,7 +16,7 @@ import * as N from './pagine/indagini.js';
 import * as Z from './pagine/feste.js';
 import { foto } from './lib/foto.js';
 import { materiale, copertina } from './lib/contenuti.js';
-const STATICHE = /^\/(css|js|img|font|tel|co\/voce|co\/corvo)\//;
+const STATICHE = /^\/(css|js|img|font|tel|kit|co\/voce|co\/corvo)\//;
 const PUBBLICHE = ['/', '/casi/murder-at-christmas', '/casi/camera-oscura', '/come-funziona', '/domande', '/assistenza', '/privacy', '/condizioni', '/fotografie'];
 // Ogni rotta: metodo, percorso, livello (0 chiunque, 1 cliente, 2 gestione), funzione
 const R = [

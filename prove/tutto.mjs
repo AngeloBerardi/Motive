@@ -9,7 +9,7 @@ const nuovo = async (l = 1280, a = 860) => { const x = await b.newContext({ view
 const foto = async (p, n, intera = true) => { const s = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(s <= 0, `${n} sborda di ${s}px`); if (F) await p.screenshot({ path: `prove/schermate/${n}.png`, fullPage: intera }); };
 const va = (p, v) => p.goto(base + v, { waitUntil: 'networkidle' });
 const testo = p => p.evaluate(() => document.body.innerText);
-const api = (p, v, d) => api1(p, v, d).catch(async e => { if (!/navigation/.test(e.message)) throw e; await p.waitForLoadState(); return api1(p, v, d); });
+const api = async (p, v, d) => { for (let i = 0; ; i++) try { return await api1(p, v, d); } catch (e) { if (i > 5 || !/navigation/.test(e.message)) throw e; await p.waitForTimeout(500); } };
 const api1 = (p, v, d) => p.evaluate(async ([v, d]) => { const r = await fetch('/api/' + v, d ? { method: 'POST', body: JSON.stringify(d) } : {}); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = null; } return { s: r.status, j, n: t.length }; }, [v, d]);
 const T = Date.now(), io = { nome: 'Marta Prova', email: `marta${T}@example.com`, pw: 'corvo-di-natale-7' };
 const registra = async (p, u) => { await va(p, '/registrati'); await p.fill('[name=nome]', u.nome); await p.fill('[name=email]', u.email); await p.fill('[data-password=chiave]', u.pw); for (const c of await p.$$('.modulo input[type=checkbox]')) await c.check(); await p.click('.modulo button'); await p.waitForURL(x => !x.pathname.startsWith('/registrati'), { timeout: 15000 }); };

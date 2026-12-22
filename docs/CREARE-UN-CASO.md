@@ -35,6 +35,7 @@ I casi in chiaro restano in `casi/aperti/`, fuori dal repository. In `public/n/`
 | `misura` | Cronometrano un gesto. Il loro tempo entra nella storia | `salva`, `min`, `tipico`, `max` |
 | `ritmo` | Bussano | `risposta`, come `3-1-2` |
 | `silenzio` | Tacciono, e il telefono li ascolta | `secondi` |
+| `cerca` | Frugano in una fotografia con il dito | `img`, `alta` (altezza diviso larghezza), `punti` con `x`, `y`, `r` in centesimi e `t`; `serve: true` per i dettagli che contano |
 | `coperto` | Girano il telefono e parlano tra loro | `secondi` |
 
 A ogni passo si può aggiungere `mostra`: `specchio` (testo da leggere allo specchio) o `freccia` (da guardare attraverso un bicchiere d'acqua).
@@ -84,6 +85,16 @@ All’inizio ognuno riceve anche il segreto di un altro, senza sapere di chi è.
 
 Tre varianti si accendono dal file: `buio` (gli atti in cui salta la luce), `gemma` (un oggetto che passa di tasca in tasca), `recluta` (gli assassini possono far cambiare parte a qualcuno).
 
+### Una cosa che c'è solo lì
+
+Ogni festa deve avere una scheda tutta sua sul telefono. Le regole sono in `src/gioco/unici.js`, i disegni in `public/js/fes-unici.js`. Se ne accende una per caso:
+
+- `camere`: ogni personaggio ha una `stanza` con `comodino`, `armadio` e `valigia`. La valigia allude al segreto senza dirlo. Una volta per atto si entra in una camera e si aprono due cose. Dopo un delitto restano in giro due boccette: una è di chi ha ucciso, l’altra no
+- `catalogo`: lotti con `nome`, `epoca`, `testo`, `falso`, `perche` e `fig`. Un falso si tradisce con un dettaglio verificabile nel testo. Le foto si chiamano `cat1`, `cat2` e così via
+- `radio`: a ogni atto un messaggio vero in cifra. La chiave è fatta di tre numeri, divisi tra i telefoni
+
+`dire` è la battuta con cui un personaggio attacca discorso. `documento` è come ci si presenta: `chiave`, `paletta` o `passaporto`. Il kit da stampare si impagina con `npm run kit` e non deve contenere segreti.
+
 **Gli indizi non si scrivono.** Nascono dalle risposte vere degli ospiti e da chi ha parlato con chi. Il controllo gioca 24 serate finte e si ferma se una prova vera dice il falso o se un telefono riceve un segreto non suo.
 
 Prova nel browser: `npm run prova:festa <id> 30`.
@@ -98,6 +109,8 @@ I file stanno in `casi/materiali/<id>/<nome>.webp`, `.jpg` o `.mp3`, fuori dal r
 - Nelle feste: `copertina`, `apertura`, `atto1`, `atto2`, `atto3`, `assemblea`, `fine`, `lotto1` e così via.
 
 Se un file manca, il gioco usa il testo o la fotografia d’archivio. Niente si rompe.
+
+Una prova può anche avere `pagine` da sfogliare (`t`, `testo`, `nota` a mano) e `nastro`, cioè messaggi da riascoltare (`testo`, `audio`).
 
 **Una prova mostra fatti, non conclusioni.** Se il testo dice già che cosa significa, chi gioca non ha più niente da scoprire. Meglio due prove che si contraddicono.
 

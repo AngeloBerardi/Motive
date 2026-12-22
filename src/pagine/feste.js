@@ -5,6 +5,8 @@ import { visibile, CASI } from './pubbliche.js';
 import { FOTO } from '../lib/foto.js';
 import { TIPI_FESTA } from '../gioco/festa.js';
 import { partitaDaCodice } from './partite.js';
+// Il materiale da stampare: facoltativo, senza segreti dentro
+export const KIT = { 'ultima-neve': ['Kit dell’Aurora', 'Trenta chiavi d’albergo, il menu della serata, i cartelli delle stanze e l’invito. La serata funziona anche senza. Con le chiavi in tasca, però, è un’altra cosa.'], 'lotto-tredici': ['Kit di Villa Morgana', 'Le palette numerate per rilanciare, il catalogo da sfogliare, il cartellino della teca e l’invito. La serata funziona anche senza. Con le palette in mano, però, si rilancia di più.'], 'vagone-nove': ['Kit del vagone nove', 'Trenta passaporti da compilare, il biglietto d’invito, i cartelli del treno e la tabella per decifrare a mano. La serata funziona anche senza. Ma un passaporto da mostrare aiuta a mentire.'] };
 const stanza = (c, p) => c.env.FESTA.get(c.env.FESTA.idFromName(p.id)), corpo = html`<div id="app"></div><noscript>Per giocare serve JavaScript.</noscript>`;
 const trova = async (c, k) => { const p = /^[A-Z0-9]{6}$/.test(k) && await partitaDaCodice(c.env, k); if (!p || CASI[p.prodotto]?.tipo !== 'festa') { await freno(c.env, 'festa|' + ip(c.rq), 60, 600); throw new Errore(404, 'Questa serata non esiste più. Controlla il codice con chi ti ha invitato.'); } return p; };
 export async function caso(c, K) {
@@ -22,6 +24,7 @@ export function partita(c, K, p, e) {
 <ol class="passi"><li><h2>Lo schermo</h2><p>Sulla TV apri <b>${c.url.host}/tv</b> e scrivi questo codice. Oppure collega un computer con il cavo.</p><p class="codicione">${p.codice}</p><div class="azioni"><a class="tasto vuoto" href="/co/tv/${p.codice}" target="_blank">Apri lo schermo qui</a></div></li>
 <li><h2>Il tuo telefono</h2><p>Da qui fai partire la serata e, se vuoi, giochi anche tu: nemmeno la regia sa chi sono gli assassini. Questo link è solo tuo.</p><div class="azioni"><a class="tasto" href="/co/t/${p.gettone}">Apri la regia</a></div></li>
 <li><h2>Gli ospiti</h2><p>Inquadrano il quadrato sulla TV. Se qualcuno non ci riesce, mandagli questo link.</p><div class="azioni"><button type="button" class="link" data-copia="${u}">Copia il link per gli ospiti</button></div></li></ol>
+<h2>Se volete, da stampare</h2><p>${KIT[K.id]?.[1] || ''}</p><div class="azioni"><a class="tasto vuoto" href="/kit/${K.id}.pdf" download>Scarica il kit in PDF</a></div>
 <details class="impostazioni"><summary>Ricomincia o elimina la serata</summary><form method="post" action="/partite/${p.id}/ricomincia" data-conferma="Ricominciare da capo? Gli ospiti dovranno rientrare."><button class="tasto vuoto">Ricomincia da capo</button></form><form method="post" action="/partite/${p.id}/elimina" data-conferma="Eliminare per sempre la serata?"><button class="tasto pericolo">Elimina la serata</button></form></details></section>` });
 }
 const PERMESSI = { 'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=()' };

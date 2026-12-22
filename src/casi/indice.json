@@ -5,7 +5,7 @@
   "titolo": "Chi abitava qui",
   "sotto": "La casa di Teresa",
   "giocatori": "2-5",
-  "durata": "65 minuti",
+  "durata": "80 minuti",
   "eta": "14+",
   "preparazione": "5 minuti",
   "img": "/img/chi-abitava-qui.webp",
@@ -20,6 +20,10 @@
     [
      "Le prove si fanno sul serio",
      "Un testimone dice di aver visto una cosa. Potete credergli, oppure rifare la scena con quello che avete in casa e vedere se torna."
+    ],
+    [
+     "Si fruga nelle sue cose",
+     "La fotografia della cucina, il quaderno dei conti, il nastro della segreteria. Toccate, sfogliate, riascoltate: Teresa ha lasciato tutto a portata di mano, per chi ha voglia di guardare."
     ]
    ],
    "avvertenze": "La storia parla di una morte in casa, senza scene esplicite. Si gioca a luci basse, ma camminate con prudenza. Il microfono serve solo a misurare il silenzio: non registra niente, e potete farne a meno."
@@ -56,6 +60,10 @@
     [
      "Si compra la verità",
      "In ogni atto la TV mette all’asta un lotto: una busta, un’agenda bruciata, un cofanetto che forse è vuoto. Le squadre rilanciano dal telefono, a voce alta e senza sapere che cosa comprano."
+    ],
+    [
+     "Un catalogo pieno di falsi",
+     "Tredici lotti da sfogliare sul telefono. Alcuni sono autentici, altri si tradiscono con un dettaglio impossibile. Chi li smaschera guadagna gettoni, e con i gettoni si comprano le aste e le indagini."
     ]
    ],
    "avvertenze": "Si parla di delitti e di furti, senza scene esplicite. Diamante e spillone esistono solo sullo schermo: nessuno deve frugare nelle tasche di nessuno."
@@ -92,6 +100,10 @@
     [
      "Quando parte la musica, si balla",
      "A metà serata la TV suona un valzer. Avete poco più di un minuto per trovare qualcuno. Poi sullo schermo compare chi ha ballato con chi, e chi è rimasto da solo."
+    ],
+    [
+     "Si fruga nelle camere",
+     "Ogni ospite ha una camera, una chiave e tre cose che non direbbe a nessuno. Ci entrate dal telefono, con il tempo di aprire due cassetti. Chi ha ucciso può nascondere la boccetta nella vostra."
     ]
    ],
    "avvertenze": "Si parla di delitti, senza scene esplicite. Il veleno è solo sullo schermo: nei bicchieri mettete quello che volete, e nessuno tocca quello degli altri."
@@ -128,6 +140,10 @@
     [
      "Controllo documenti",
      "A ogni fermata il treno sceglie una persona. Deve alzarsi e dire una cosa di sé: a volte è vera, a volte il telefono le ordina di mentire. Tutti votano, e la verità resta agli atti."
+    ],
+    [
+     "Messaggi da decifrare",
+     "A ogni fermata la TV intercetta un messaggio in cifra che dice qualcosa di vero su chi uccide. La chiave è fatta di tre numeri, sparsi tra i telefoni di tutti. Potete chiederli. Potete anche darli sbagliati."
     ]
    ],
    "avvertenze": "Si parla di delitti e di spionaggio, senza scene esplicite. Le bugie sono parte del gioco: a serata finita, valgono zero."
