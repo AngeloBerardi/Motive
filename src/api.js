@@ -77,7 +77,7 @@ async function tv(c, k, a, x) {
   if (!c.rq.method.startsWith('POST') && a === 'media') return mediaSala(c, s, R, t, x);
   if (a !== 'stato') throw new Errore(404, 'Non trovato.');
   if (c.rq.headers.get('X-Rev') === String(s.rev)) return json(polso(s));
-  let lettera = null; if (t.lettera) { const l = R.ultime.find(x => x.n === t.lettera); lettera = t.lettera === 12 && !t.aperta ? { n: 12, chiusa: true } : { n: l.n, testo: l.testo, voce: voceSala(c, k, R, 'lettera-' + l.n) }; }
+  let lettera = null; if (t.lettera) { const l = R.ultime.find(x => x.n === t.lettera); lettera = t.lettera === 12 && !t.aperta ? { n: 12, chiusa: true } : { n: l.n, testo: l.testo, voce: voceSala(c, k, R, 'lettera-' + l.n), dura: R.sala?.durate?.['lettera-' + l.n] || 0 }; }
   return json({ ...polso(s), titolo: s.titolo, faseInfo: fasePubblica(R, s), lettera, annuncio: (await annunci(c.env, s.id, 'x'))[0] || null, ...await sala(c, k, s, R, t) });
 }
 // Quello che la sala mostra oltre a fase e lettere: chi c'è, quanto lavorano le famiglie e, solo alla fine, la verità
@@ -88,7 +88,7 @@ async function sala(c, k, s, R, t) {
     Promise.all(['M', 'C'].map(f => verbale(c.env, s.id, f)))]);
   const n = Object.fromEntries(conta.results.map(x => [x.fam, x.n]));
   const tavola = B.personaggi.map(p => { const i = I.find(y => y.personaggio === p.id); return { id: p.id, nome: p.nome, fam: p.fam, chi: i && presente(i) ? i.nome : null, vittima: s.fase >= 5 && p.tipo === 'vittima' }; });
-  const out = { tavola, prove: { M: n.M || 0, C: n.C || 0 }, consegnati: { M: !!verb[0].inviato, C: !!verb[1].inviato } };
+  const f = R.fasi[s.fase].id, out = { parla: Object.keys(R.sala?.voci || {}).length > 0, frasi: Object.fromEntries([f, 'minuto', 'cinque', 'scaduto', 'chiusa'].filter(x => R.sala?.frasi?.[x]).map(x => [x, { t: R.sala.frasi[x], voce: voceSala(c, k, R, 'fase-' + x) }])), scene: R.sala?.scene?.[s.fase < 2 ? 'attesa' : f] ? Object.fromEntries(Object.entries(R.sala.scene[s.fase < 2 ? 'attesa' : f]).map(([a, b]) => [a, a === 'effetto' ? b : `/api/tv/${k}/media/${b}`])) : null, tavola, prove: { M: n.M || 0, C: n.C || 0 }, consegnati: { M: !!verb[0].inviato, C: !!verb[1].inviato } };
   if (s.fase < 10) return out;
   const via = x => `/api/tv/${k}/media/${x}`, passi = [];
   for (const riga of R.verita) { if (riga.startsWith('## ')) { const titolo = riga.slice(3); passi.push({ tipo: 'capitolo', t: titolo, testo: [], media: (R.sala?.capitoli?.[titolo] || []).map(x => ({ url: via(x), video: x.endsWith('.mp4') })), voce: voceSala(c, k, R, 'verita-' + (passi.length + 1)) }); } else passi.at(-1)?.testo.push(riga); }
@@ -103,6 +103,8 @@ async function mediaSala(c, s, R, t, x) {
   const testa = tipo => ({ headers: intesta({ 'Content-Type': tipo, 'Cache-Control': 'private, max-age=3600' }) });
   const voce = /^voce-(lettera|verita)-(\d+)$/.exec(x || '');
   if (voce) { if (voce[1] === 'lettera' ? t.lettera !== +voce[2] : s.fase < 10) throw new Errore(404, 'Non ancora.'); return new Response(await byte(c.env, `media/${x}.mp3`), testa('audio/mpeg')); }
+  const frase = /^voce-fase-([a-z0-9]+)$/.exec(x || ''); if (frase) { if (!R.sala?.voci?.['fase-' + frase[1]]) throw new Errore(404, 'Non trovato.'); return new Response(await byte(c.env, `media/${x}.mp3`), testa('audio/mpeg')); }
+  const sc = R.sala?.scene?.[s.fase < 2 ? 'attesa' : R.fasi[s.fase].id]; if (sc && (x === sc.foto || x === sc.video)) return new Response(await byte(c.env, 'media/' + x), testa(x.endsWith('.mp4') ? 'video/mp4' : 'image/webp'));
   if (s.fase < 10) throw new Errore(404, 'Non ancora.');
   if (x === 'gruppo' && s.foto) return new Response(Uint8Array.from(atob(s.foto), z => z.charCodeAt(0)), testa('image/jpeg'));
   if (!Object.values(R.sala?.capitoli || {}).flat().includes(x)) throw new Errore(404, 'Materiale non trovato.');

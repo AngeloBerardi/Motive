@@ -5,11 +5,11 @@ import { Corvo } from './co-corvo.js';
 import { anima } from './vivo.js';
 const K = document.body.dataset.gettone, app = $('#app'), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const attendi = ms => new Promise(r => setTimeout(r, ms));
-let D = null, scarto = 0, scena = '', cod = '', acceso = false, buio = false, letta = null, ripiega = 0, sfoglia = false;
-app.innerHTML = `<div id="palco"><div id="fondo"><img src="/img/calici.webp" alt=""></div><div id="velo"></div><canvas id="corvo" width="620" height="560"></canvas><div id="mezzo"></div><div id="tavola" aria-hidden="true"></div><p id="avviso" role="status"></p><div id="buio"><h2></h2></div><button id="accendi">Accendi la sala</button></div>`;
+let D = null, scarto = 0, scena = '', cod = '', acceso = false, buio = false, letta = null, ripiega = 0, sfoglia = false, narra = true, sfondo = null; const detti = new Set();
+app.innerHTML = `<div id="palco"><div id="fondo"><img src="/img/calici.webp" alt=""></div><div id="velo"></div><canvas id="corvo" width="620" height="560"></canvas><div id="mezzo"></div><div id="tavola" aria-hidden="true"></div><p id="avviso" role="status"></p><div id="buio"><h2></h2></div><p id="detto" aria-live="polite"></p><button id="accendi">Accendi la sala</button><button id="muta" hidden>Accendi senza la voce del Corvo</button></div>`;
 const palco = $('#palco'), mezzo = $('#mezzo'), corvo = new Corvo($('#corvo'));
 const misura = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); palco.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; };
-addEventListener('resize', misura); misura(); anima($('#fondo'), { effetto: 'polvere' });
+addEventListener('resize', misura); misura();
 const mm = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const resta = () => D.faseInfo.min ? Math.max(0, D.faseInfo.da + D.faseInfo.min * 60000 - (Date.now() - scarto)) : 0;
 
@@ -30,6 +30,15 @@ function livello() {
   $('#tavola').style.setProperty('--pieno', (104 - k * 72).toFixed(1) + 'px');
 }
 
+/* Il Corvo parla: una frase per fase, una volta sola */
+async function frase(n, mostra = true) {
+  const x = D.frasi?.[n]; if (!x || !acceso || !narra || detti.has(n)) return; detti.add(n); const p = $('#detto'); if (mostra) { p.textContent = x.t; p.classList.add('su'); palco.classList.add('parla'); } if (x.voce) await Su.battuta(x.voce, { testo: x.t }); else await attendi(1800 + x.t.length * 70); await attendi(1300); if (p.textContent === x.t) { p.classList.remove('su'); palco.classList.remove('parla'); }
+}
+/* Ogni fase può avere la sua fotografia, ferma o in movimento. Senza, resta il fondo dei calici */
+function fondale() {
+  const s = D.scene, u = s?.foto || ''; if (u === sfondo) return; sfondo = u; const c = $('#fondo'); c.classList.toggle('scena', !!u); c.innerHTML = `<img src="${u || '/img/calici.webp'}" alt="">`; anima(c, u ? { video: s.video, effetto: s.effetto } : { effetto: 'polvere' });
+}
+
 /* Le scene */
 const testa = sotto => { const f = D.faseInfo; return `<header><h1>${esc(f.t)}</h1>${sotto === false ? '' : `<p>${esc(f.sotto)}</p>`}${f.ora ? `<small>Nella storia sono le ${f.ora}</small>` : ''}</header>`; };
 const cast = fam => `<div><h2>${fam === 'M' ? 'Montecchi' : 'Capuleti'}</h2><ul>${D.tavola.filter(p => p.fam === fam && p.chi).map((p, i) => `<li style="--i:${i}"><b>${esc(p.chi)}</b><span>${esc(p.nome)}</span></li>`).join('')}</ul></div>`;
@@ -47,10 +56,10 @@ const nome = () => { const n = D.faseInfo.n; return n < 2 ? 'inizio' : n === 2 ?
 
 /* Le lettere del Corvo, battute a macchina */
 async function batti(testo, el, chiave) {
-  el.innerHTML = righe(testo); const voce = D.lettera?.voce; if (voce) Su.battuta(voce);
+  el.innerHTML = righe(testo); const voce = narra && acceso && D.lettera?.voce, passo = voce && D.lettera.dura ? Math.max(30, D.lettera.dura * 2000 / testo.length) : 42; if (voce) Su.battuta(voce);
   if (!calmo) {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodi = []; while (w.nextNode()) nodi.push([w.currentNode, w.currentNode.textContent]); nodi.forEach(x => { x[0].textContent = ''; });
-    let k = 0; for (const [n, t] of nodi) for (let j = 0; j < t.length; j += 2) { if (scena !== chiave) return; n.textContent = t.slice(0, j + 2); if (!voce && k++ % 3 === 0) Su.fx('tasto'); el.scrollTop = el.scrollHeight; await attendi(42); }
+    let k = 0; for (const [n, t] of nodi) for (let j = 0; j < t.length; j += 2) { if (scena !== chiave) return; n.textContent = t.slice(0, j + 2); if (!voce && k++ % 3 === 0) Su.fx('tasto'); el.scrollTop = el.scrollHeight; await attendi(passo); }
   }
   clearTimeout(ripiega); ripiega = setTimeout(() => { if (scena === chiave) { letta = D.lettera.n; scena = ''; disegna(); } }, 75000);
 }
@@ -81,19 +90,19 @@ async function cadono() {
 }
 
 function disegna() {
-  if (!D || buio) return; const f = D.faseInfo, l = D.lettera, a = D.annuncio && Date.now() - scarto - D.annuncio.creato < 90000 ? D.annuncio : null;
+  if (!D || buio) return; fondale(); const f = D.faseInfo, l = D.lettera, a = D.annuncio && Date.now() - scarto - D.annuncio.creato < 90000 ? D.annuncio : null;
   palco.dataset.fase = nome(); tavola();
   const av = $('#avviso'); if (av.dataset.id !== String(a?.id || '')) { av.dataset.id = a?.id || ''; av.textContent = a?.testo || ''; if (a) Su.fx('squillo'); }
   const chiusa = !!l?.chiusa, carta = l && !chiusa && f.n < 10 && letta !== l.n;
   const chiave = chiusa ? 'codice' : carta ? 'lettera' + l.n : f.n >= 10 ? (f.n === 11 && !sfoglia ? 'finale' : 'passo' + f.n + '.' + D.passo) : nome() + f.n;
   palco.classList.toggle('a-carta', carta || chiusa);
   if (chiave === scena) { if (scena.startsWith('round')) $('.due', mezzo).innerHTML = bacheca('M') + bacheca('C'); if (scena.startsWith('verbale')) for (const [i, k] of ['M', 'C'].entries()) { const n = $$('.busta', mezzo)[i]; if (D.consegnati[k] && !n.classList.contains('chiusa')) { n.classList.add('chiusa'); $('p', n).textContent = 'Verbale consegnato'; Su.fx('serratura'); } } return; }
-  scena = chiave; clearTimeout(ripiega);
-  if (chiusa) { cod = ''; mezzo.innerHTML = `<div class="tv-codice"><h1>La dodicesima lettera</h1><p>È chiusa da un codice di quattro cifre.</p><output aria-live="polite">${'<i></i>'.repeat(4)}</output><div class="tasti">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0].map(x => `<button data-c="${x}">${x === 'C' ? 'Cancella' : x}</button>`).join('')}</div></div>`; return; }
+  if (scena.startsWith('lettera') && scena !== chiave) Su.zitto(); scena = chiave; clearTimeout(ripiega); $('#detto').classList.remove('su'); palco.classList.remove('parla');
+  if (chiusa) { cod = ''; mezzo.innerHTML = `<div class="tv-codice"><h1>La dodicesima lettera</h1><p>È chiusa da un codice di quattro cifre.</p><output aria-live="polite">${'<i></i>'.repeat(4)}</output><div class="tasti">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0].map(x => `<button data-c="${x}">${x === 'C' ? 'Cancella' : x}</button>`).join('')}</div></div>`; frase('chiusa', false); return; }
   if (carta) { mezzo.innerHTML = '<div class="foglio"></div>'; Su.fx('carta'); batti(l.testo, $('.foglio'), chiave); return; }
-  if (chiave === 'finale') { mezzo.innerHTML = finale(); if (D.foto) blob(D.foto).then(u => { const i = $('.gruppo img'); if (i && u) { i.src = u; i.parentNode.classList.add('su'); } }); Su.brano(true); return; }
+  if (chiave === 'finale') { mezzo.innerHTML = finale(); if (D.foto) blob(D.foto).then(u => { const i = $('.gruppo img'); if (i && u) { i.src = u; i.parentNode.classList.add('su'); } }); Su.brano(true); frase('chiuso', false); return; }
   if (f.n >= 10) { const p = D.passi[D.passo]; Su.brano(null); return p.tipo === 'capitolo' ? capitolo(p, chiave) : confronto(p); }
-  mezzo.innerHTML = S[nome()](); Su.brano(f.n <= 2 ? true : null);
+  mezzo.innerHTML = S[nome()](); Su.brano(f.n <= 2 ? true : null); if (Date.now() - scarto - f.da < 240000) setTimeout(() => scena === chiave && frase(f.id, !/^r\d$/.test(f.id)), 1500);
 }
 
 /* Tempo, musica e Corvo */
@@ -104,20 +113,21 @@ setInterval(() => {
   if (!acceso || buio) return; const round = f.n >= 5 && f.n <= 8;
   Su.suona(round ? .4 : f.n === 4 ? .2 : f.n === 3 ? .25 : 0, round && r < 60000 ? 2 : round && r < 300000 ? 1 : f.n === 3 ? 1 : 0);
   const s = Math.ceil(r / 1000); if (timed && s <= 10 && s > 0 && s !== ultimo) { ultimo = s; Su.fx('tic'); }
-  if (f.n === 4 && Math.random() < .03) Su.fx('impulso');
+  if (f.n === 4 && Math.random() < .03) Su.fx('impulso'); if (f.n === 3 && s <= 60 && s > 50) frase('minuto');
+  if (f.n >= 5 && f.n <= 7) { if (s <= 300 && s > 290 && !detti.has('5.' + f.n)) { detti.add('5.' + f.n); detti.delete('cinque'); frase('cinque'); } if (!s && Date.now() - scarto - f.da - f.min * 60000 < 9000 && !detti.has('0.' + f.n)) { detti.add('0.' + f.n); detti.delete('scaduto'); frase('scaduto'); } }
 }, 500);
 let prima = 0; (function giro(t) { requestAnimationFrame(giro); if (t - prima < 45) return; prima = t || 0; corvo.disegna(t || 0); })(0);
 
 async function codice() { const o = $$('output i', mezzo); o.forEach((x, i) => x.classList.toggle('si', i < cod.length)); if (cod.length < 4) return; const v = cod; cod = ''; const r = await chiedi(`tv/${K}/codice`, { codice: v }).catch(() => ({})); if (r.ok) { Su.fx('serratura'); return carica(); } Su.fx('no'); $('output')?.classList.add('no'); setTimeout(() => { $('output')?.classList.remove('no'); $$('output i').forEach(x => x.classList.remove('si')); }, 700); }
 function sposta(k) { if (!D?.passi) return; if (D.faseInfo.n === 11 && !sfoglia) { sfoglia = true; if (k > 0) D.passo = 0; return disegna(); } const p = Math.max(0, Math.min(D.passi.length - 1, D.passo + k)); if (p !== D.passo) { D.passo = p; disegna(); } }
-$('#accendi').onclick = async e => { e.stopPropagation(); acceso = true; $('#accendi').remove(); document.documentElement.requestFullscreen?.().catch(() => {}); await Promise.race([Su.accendi(), attendi(1500)]); Su.ambiente({ ronzio: .06 }); scena = ''; disegna(); };
+$('#accendi').onclick = $('#muta').onclick = async e => { e.stopPropagation(); narra = e.currentTarget.id === 'accendi'; acceso = true; $('#accendi').remove(); $('#muta').remove(); document.documentElement.requestFullscreen?.().catch(() => {}); await Promise.race([Su.accendi(), attendi(1500)]); Su.ambiente({ ronzio: .06 }); scena = ''; disegna(); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cod = b.dataset.c === 'C' ? '' : (cod + b.dataset.c).slice(0, 4); Su.fx('tasto'); codice(); } else if (D?.faseInfo.n >= 10) sposta(e.clientX < innerWidth / 3 ? -1 : 1); });
 document.addEventListener('keydown', e => { if ($('.tv-codice')) { if (/^\d$/.test(e.key)) { cod = (cod + e.key).slice(0, 4); codice(); } if (e.key === 'Backspace') { cod = ''; codice(); } return; } if (['ArrowRight', 'PageDown'].includes(e.key)) sposta(1); if (['ArrowLeft', 'PageUp'].includes(e.key)) sposta(-1); });
 let passoRegia = null;
 async function carica() {
   const r = await chiedi(`tv/${K}/stato`, undefined, D ? { 'X-Rev': String(D.rev) } : {}); scarto = Date.now() - r.ora;
   if (r.faseInfo) {
-    const prima = D; const passo = r.passi && prima?.passi && r.passo === passoRegia ? prima.passo : r.passo; passoRegia = r.passo; sfoglia = r.faseInfo.n === 11 && (sfoglia || prima?.faseInfo.n === 11 && r.passo !== prima.passoRegia); D = { ...r, passo, passoRegia: r.passo };
+    const prima = D; const passo = r.passi && prima?.passi && r.passo === passoRegia ? prima.passo : r.passo; passoRegia = r.passo; sfoglia = r.faseInfo.n === 11 && (sfoglia || prima?.faseInfo.n === 11 && r.passo !== prima.passoRegia); D = { ...r, passo, passoRegia: r.passo }; if ($('#muta')) $('#muta').hidden = !r.parla;
     if (prima && prima.faseInfo.n === 4 && r.faseInfo.n === 5 && acceso && !calmo) { letta = null; return cadono(); }
     if (prima && prima.faseInfo.n !== r.faseInfo.n) { letta = null; if (r.faseInfo.n > 4) Su.fx('prova'); }
     if (prima?.lettera?.n !== r.lettera?.n) letta = null;

@@ -41,3 +41,4 @@
 @media(min-width:900px){.regia{overflow:hidden}.regia #app{flex:none;height:100dvh}.regia-corpo{overflow:hidden;min-height:0;grid-template-rows:minmax(0,1fr)}.regia-corpo>main,.regia-corpo>aside,.pannello{min-height:0}.regia-corpo>main,.pannello{overflow-y:auto}.dialogo{max-height:none}}
 @media(max-width:899px){.regia-corpo{grid-template-columns:1fr}.regia-corpo>aside{border:0;border-top:1px solid var(--linea)}.spiriti{grid-template-columns:1fr;gap:.6rem}}
 /* TV */
+.parte{border-top:1px solid #fff2}.parte summary{display:flex;align-items:center;justify-content:space-between;min-height:58px;cursor:pointer;list-style:none}.parte summary::-webkit-details-marker{display:none}.parte summary h3{margin:0}.parte summary::after{content:'+';font:300 1.8rem/1 Jost;color:var(--ferro)}.parte[open] summary::after{content:'−'}.parte>div{padding-bottom:1.2rem}
