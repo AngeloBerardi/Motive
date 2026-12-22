@@ -39,3 +39,10 @@ export async function leggiCaso(env, caso) {
   let t; try { t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(caso) }, chiaveCasi, b.slice(12)); } catch { throw new Errore(503, 'Il caso non si apre: la chiave del sito non è quella giusta.'); }
   const C = JSON.parse(new TextDecoder().decode(t)); casi.set(caso, C); return C;
 }
+
+// Il video di copertina di un caso pubblicato: è la sua pubblicità, si può vedere anche senza partita
+export async function copertina(env, id) {
+  if (!/^[a-z0-9-]{3,40}$/.test(id) || !await env.DB.prepare("SELECT 1 AS x FROM prodotti WHERE id = ? AND stato = 'pubblicato'").bind(id).first()) throw new Errore(404, 'Materiale non trovato.');
+  const C = await leggiCaso(env, id), m = C.media?.['video-copertina'] || C.media?.['video-sfondo']; if (!m) throw new Errore(404, 'Materiale non trovato.');
+  return materiale(env, m);
+}

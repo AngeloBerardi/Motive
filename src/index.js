@@ -2,6 +2,7 @@ import { Errore, vai, json, adesso, GIORNO } from './lib/base.js';
 import { leggiSessione } from './lib/sessione.js';
 import { errore } from './pagine/telaio.js';
 import * as P from './pagine/pubbliche.js';
+import * as H from './pagine/casa.js';
 import * as C from './pagine/conto.js';
 import * as L from './pagine/cliente.js';
 import * as G from './pagine/gestione.js';
@@ -14,12 +15,12 @@ import { suona } from './gioco/indagine.js';
 import * as N from './pagine/indagini.js';
 import * as Z from './pagine/feste.js';
 import { foto } from './lib/foto.js';
-import { materiale } from './lib/contenuti.js';
+import { materiale, copertina } from './lib/contenuti.js';
 const STATICHE = /^\/(css|js|img|font|tel|co\/voce|co\/corvo)\//;
 const PUBBLICHE = ['/', '/casi/murder-at-christmas', '/casi/camera-oscura', '/come-funziona', '/domande', '/assistenza', '/privacy', '/condizioni', '/fotografie'];
 // Ogni rotta: metodo, percorso, livello (0 chiunque, 1 cliente, 2 gestione), funzione
 const R = [
-  ['GET', '/', 0, P.vetrina], ['GET', '/casi', 0, () => new Response(null, { status: 302, headers: { Location: '/#casi' } })], ['GET', '/casi/murder-at-christmas', 0, P.caso], ['GET', '/come-funziona', 0, P.comeFunziona], ['GET', '/domande', 0, P.domande], ['GET', '/privacy', 0, P.privacy], ['GET', '/condizioni', 0, P.condizioni], ['GET', '/fotografie', 0, Z.fotografie], ['GET', '/assistenza', 0, c => P.assistenza(c)], ['POST', '/assistenza', 0, P.assistenzaInvia],
+  ['GET', '/', 0, H.vetrina], ['GET', '/casi', 0, () => new Response(null, { status: 302, headers: { Location: '/#casi' } })], ['GET', '/casi/murder-at-christmas', 0, P.caso], ['GET', '/come-funziona', 0, H.comeFunziona], ['GET', '/domande', 0, P.domande], ['GET', '/privacy', 0, P.privacy], ['GET', '/condizioni', 0, P.condizioni], ['GET', '/fotografie', 0, Z.fotografie], ['GET', '/assistenza', 0, c => P.assistenza(c)], ['POST', '/assistenza', 0, P.assistenzaInvia],
   ['GET', '/accedi', 0, c => c.utente ? vai('/libreria') : C.accedi(c)], ['POST', '/accedi', 0, C.accediInvia], ['GET', '/registrati', 0, c => c.utente ? vai('/libreria') : C.registrati(c)], ['POST', '/registrati', 0, C.registratiInvia], ['POST', '/esci', 0, C.esci], ['GET', '/recupero', 0, c => C.recupero(c)], ['POST', '/recupero', 0, C.recuperoInvia], ['GET', '/nuova-password/:g', 0, C.nuovaPassword], ['POST', '/nuova-password/:g', 0, C.nuovaPasswordInvia],
   ['GET', '/conto', 1, c => C.conto(c)], ['GET', '/conto/dati.json', 1, C.datiMiei], ['POST', '/conto/:a', 1, C.contoAzione],
   ['GET', '/acquista/:p', 1, (c, p) => L.acquista(c, p)], ['POST', '/acquista/:p', 1, L.acquistaInvia], ['GET', '/ordini/:o', 1, L.ordine], ['GET', '/libreria', 1, L.libreria], ['GET', '/libreria/:p', 1, L.materiali], ['GET', '/libreria/:p/scarica/:f', 1, L.scarica],
@@ -37,7 +38,7 @@ async function servi(c) {
   if (via === '/robots.txt') return new Response(`User-agent: *\nDisallow: /i/\nDisallow: /regia/\nDisallow: /telefono/\nDisallow: /tv/\nDisallow: /co/\nDisallow: /f/\nDisallow: /partite\nDisallow: /gestione\nDisallow: /libreria\nDisallow: /serate\nDisallow: /conto\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   if (via === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PUBBLICHE, ...await P.pubblicati(c)].map(p => `<url><loc>${url.origin}${p}</loc></url>`).join('')}</urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   if (via === '/api/co/ws') return O.presa(c);
-  if (via.startsWith('/foto/')) return foto(c, via.slice(6)); if (via.startsWith('/m/')) return materiale(env, via.slice(3));
+  if (via.startsWith('/foto/')) return foto(c, via.slice(6)); if (via.startsWith('/m/')) return materiale(env, via.slice(3)); if (via.startsWith('/copertina/')) return copertina(env, via.slice(11));
   if (via.startsWith('/api/co/img/')) return O.immagine(c, via.slice(12));
   if (!['GET', 'HEAD', 'POST'].includes(rq.method)) throw new Errore(405, 'Metodo non consentito.');
   // Le richieste che modificano qualcosa devono partire da questo sito
