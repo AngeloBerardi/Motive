@@ -99,3 +99,7 @@ I file stanno in `casi/materiali/<id>/<nome>.webp`, `.jpg` o `.mp3`, fuori dal r
 Se un file manca, il gioco usa il testo o la fotografia d’archivio. Niente si rompe.
 
 **Una prova mostra fatti, non conclusioni.** Se il testo dice già che cosa significa, chi gioca non ha più niente da scoprire. Meglio due prove che si contraddicono.
+
+### Trucco delle voci
+
+`strumenti/voci/trucco.py` prende una lettura pulita e la mette addosso a una persona: timbro meno regolare, pause diverse, un respiro, una stanza intorno. Ogni personaggio ha la sua ricetta (`corvo`, `olga`, `direttore`, `capotreno`…). `lettore.py` legge un testo in italiano con Kokoro, un modello libero con licenza Apache 2.0: serve per le voci che mancano.
