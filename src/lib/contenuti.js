@@ -18,6 +18,9 @@ export async function leggi(env, nome) {
 // Quale round serve per vedere una prova
 export const PROVE = { 'a-greg-giallo': 1, 'a-greg-orologio': 1, 'r-ire-braccialetto': 1, 'r-regali-ire': 1, 'x-nomi': 1, 'a-incendio': 2, 'a-scatola': 2, 'a-incendio2': 3, 'r-auto': 3, 'calici-1': 1, 'calici-2': 2, 'calici-3': 3 };
 
+// Le fotografie dei social nei telefoni: si vedono da subito, qualcuna è la stessa in tutti e due
+export const SOCIALE = { 'q-r1': 11, 'q-a6': 11, 'q-r5': 12, 'q-r4': 13, 'q-r3': 14, 'q-a9': 14, 'q-r11': 15, 'q-a8': 15, 'q-r16': 16, 'q-a12': 16, 'q-r10': 17, 'q-r18': 18, 'q-a3': 19, 'q-a14': 19, 'q-a4': 20, 'q-r12': 21, 'q-a7': 22 };
+
 // Immagini e voci dei casi: /m/<id>.<tipo>. L'id è un numero lungo che si riceve solo quando la partita ci arriva
 const TIPI = { webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg', mp4: 'video/mp4' };
 export async function materiale(env, nome) {

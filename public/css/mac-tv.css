@@ -97,3 +97,8 @@ body.mac-tv main,body.mac-tv #app{padding:0;margin:0;max-width:none}
 .mac-tv #muta[hidden]{display:none}.mac-tv #muta{position:absolute;z-index:9;right:50px;bottom:240px;font:500 26px Jost,sans-serif;background:#2b1a1e;color:#f1e8da;border:0;padding:12px 24px;cursor:pointer}.mac-tv #muta:focus-visible{outline:4px solid #e8b96a}
 .mac-tv .cast{transition:opacity .8s}.mac-tv .parla .cast{opacity:0}
 .mac-tv #detto{pointer-events:none}
+.mac-tv .colpo #buio{opacity:0;transition:opacity 2.4s}.mac-tv .parla .due{opacity:0}.mac-tv .due{transition:opacity .8s}
+.mac-tv .titolo h1,.mac-tv .titolo p,.mac-tv header{text-shadow:0 2px 24px #0d0406e6,0 0 4px #0d040699}
+.mac-tv .colpo #velo{opacity:.2;transition:opacity 2.4s}.mac-tv .colpo #tavola{opacity:0;transition:opacity 1s}
+.mac-tv #fondo.scena+#velo{background:linear-gradient(90deg,#0d0406d9,#0d040699 42%,#0d040600 74%),linear-gradient(#0d040600 55%,#0d0406f2 88%)}
+.mac-tv .bacheca h2,.mac-tv .bacheca p{text-shadow:0 1px 10px #0d0406,0 0 3px #0d0406}.mac-tv .bacheca{transform:translateY(-44px)}

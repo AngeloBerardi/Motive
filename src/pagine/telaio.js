@@ -1,5 +1,5 @@
 import { html, pagina, crudo } from '../lib/base.js';
-export const V = '17';
+export const V = '18';
 const testa = (t, d, o = {}) => html`<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${t}</title>${d && html`<meta name="description" content="${d}">`}${o.pubblica ? html`<link rel="canonical" href="${o.url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Motive"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:url" content="${o.url}"><meta property="og:image" content="${o.origine}/img/social.jpg"><meta name="twitter:card" content="summary_large_image">` : html`<meta name="robots" content="noindex, nofollow">`}
 <meta name="theme-color" content="#060708"><link rel="icon" href="/img/icona-32.png" sizes="32x32"><link rel="icon" href="/img/icona-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/img/icona-180.png"><link rel="manifest" href="/manifest.webmanifest">

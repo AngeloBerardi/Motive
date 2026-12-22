@@ -1,6 +1,6 @@
 // API del gioco: ogni risposta contiene solo ciò che quella persona può vedere in quel momento.
 import { json, campo, id, adesso, Errore, freno, ip, intesta } from './lib/base.js';
-import { leggi, byte, PROVE } from './lib/contenuti.js';
+import { leggi, byte, PROVE, SOCIALE } from './lib/contenuti.js';
 import { FASI, aperte, round, lettereAperte, FAM, invitatiDi, presente, tocca, permessoRegia, daInvito, daTelefono, schedaPer, statoTv } from './gioco/serata.js';
 import { rispondi, giornoIa } from './lib/ia.js';
 import { suona, ascolta } from './gioco/indagine.js';
@@ -62,6 +62,7 @@ async function telefono(c, g, a, x) {
 }
 async function prova(c, s, r, x) {
   if (x === 'x-gruppo') { if (!s.foto) throw new Errore(404, 'Foto non trovata.'); return new Response(Uint8Array.from(atob(s.foto), z => z.charCodeAt(0)), { headers: intesta({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=300' }) }); }
+  if (Object.hasOwn(SOCIALE, x)) return new Response(await byte(c.env, `media/social-${SOCIALE[x]}.jpg`), { headers: intesta({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600' }) });
   if (!PROVE[x] || PROVE[x] > r) throw new Errore(404, 'Prova non trovata.');
   const video = x.startsWith('calici'), b = await byte(c.env, `media/${x}.${video ? 'mp4' : 'jpg'}`), h = { 'Content-Type': video ? 'video/mp4' : 'image/jpeg', 'Cache-Control': 'private, max-age=3600', 'Accept-Ranges': 'bytes' };
   const m = /^bytes=(\d*)-(\d*)$/.exec(c.rq.headers.get('Range') || '');
@@ -104,7 +105,7 @@ async function mediaSala(c, s, R, t, x) {
   const voce = /^voce-(lettera|verita)-(\d+)$/.exec(x || '');
   if (voce) { if (voce[1] === 'lettera' ? t.lettera !== +voce[2] : s.fase < 10) throw new Errore(404, 'Non ancora.'); return new Response(await byte(c.env, `media/${x}.mp3`), testa('audio/mpeg')); }
   const frase = /^voce-fase-([a-z0-9]+)$/.exec(x || ''); if (frase) { if (!R.sala?.voci?.['fase-' + frase[1]]) throw new Errore(404, 'Non trovato.'); return new Response(await byte(c.env, `media/${x}.mp3`), testa('audio/mpeg')); }
-  const sc = R.sala?.scene?.[s.fase < 2 ? 'attesa' : R.fasi[s.fase].id]; if (sc && (x === sc.foto || x === sc.video)) return new Response(await byte(c.env, 'media/' + x), testa(x.endsWith('.mp4') ? 'video/mp4' : 'image/webp'));
+  const sc = R.sala?.scene?.[s.fase < 2 ? 'attesa' : R.fasi[s.fase].id]; if (sc && (x === sc.foto || x === sc.video || x === sc.colpo)) return new Response(await byte(c.env, 'media/' + x), testa(x.endsWith('.mp4') ? 'video/mp4' : 'image/webp'));
   if (s.fase < 10) throw new Errore(404, 'Non ancora.');
   if (x === 'gruppo' && s.foto) return new Response(Uint8Array.from(atob(s.foto), z => z.charCodeAt(0)), testa('image/jpeg'));
   if (!Object.values(R.sala?.capitoli || {}).flat().includes(x)) throw new Errore(404, 'Materiale non trovato.');

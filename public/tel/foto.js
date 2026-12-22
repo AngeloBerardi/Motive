@@ -114,7 +114,7 @@ ${R.map((row, i) => row.map((c, j) => `<rect x="${110 + j * 250}" y="${160 + i *
     const lines = wrapText(p.testo, 20), y = 540 - (lines.length - 1) * 44;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><rect width="1000" height="1000" fill="${p.col}"/><path d="M0 1000 1000 0V1000Z" fill="#fff" opacity=".06"/><g font-family="${SF}" fill="#fff" text-anchor="middle">${lines.map((l, i) => `<text x="500" y="${y + i * 92}" font-size="76" font-weight="600">${esc(l)}</text>`).join('')}<text x="500" y="930" font-size="32" opacity=".7">${esc(p.chi)}</text></g></svg>`;
   };
-  const G = document.body.dataset.gettone, VERE = new Set(['a-greg-giallo', 'a-greg-orologio', 'r-ire-braccialetto', 'r-regali-ire', 'x-nomi', 'a-incendio', 'a-scatola', 'a-incendio2', 'r-auto', 'x-gruppo']);
+  const G = document.body.dataset.gettone, VERE = new Set(['a-greg-giallo', 'a-greg-orologio', 'r-ire-braccialetto', 'r-regali-ire', 'x-nomi', 'a-incendio', 'a-scatola', 'a-incendio2', 'r-auto', 'x-gruppo', 'q-r1', 'q-a6', 'q-r5', 'q-r4', 'q-r3', 'q-a9', 'q-r11', 'q-a8', 'q-r16', 'q-a12', 'q-r10', 'q-r18', 'q-a3', 'q-a14', 'q-a4', 'q-r12', 'q-a7']);
   const VUOTO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><radialGradient id="g" cx="60%" cy="40%"><stop stop-color="#6b4a2a"/><stop offset=".6" stop-color="#2b1d18"/><stop offset="1" stop-color="#0f0b0b"/></radialGradient></defs><rect width="1280" height="720" fill="url(#g)"/></svg>`;
   window.FOTO = {
     vera: id => VERE.has(id), via: id => `/api/t/${G}/prova/${id}`,

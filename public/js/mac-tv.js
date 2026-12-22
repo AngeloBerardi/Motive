@@ -84,9 +84,11 @@ const finale = () => `<div class="titolo fine"><h1>Caso chiuso</h1><p>La verità
 /* Il buio del brindisi: quando si apre il primo round, i due calici cadono */
 async function cadono() {
   buio = true; tavola(); const b = $('#buio'), h = $('h2', b); Su.suona(0); Su.brano(null);
-  palco.classList.add('spento'); Su.fx('stacca'); await attendi(1600);
+  if (D.scene?.colpo) new Image().src = D.scene.colpo; palco.classList.add('spento'); Su.fx('stacca'); await attendi(1600);
   for (const [id, t] of [['rebecca', 'Rebecca'], ['alessio', 'Alessio']]) { const f = $(`#tavola figure[data-id="${id}"]`); f?.classList.add('caduto'); Su.fx('colpo'); h.textContent = t; h.classList.remove('su'); void h.offsetWidth; h.classList.add('su'); await attendi(3000); }
-  h.textContent = 'Due calici a terra.'; await attendi(2600); h.textContent = ''; palco.classList.remove('spento'); buio = false; scena = ''; Su.fx('luce'); disegna();
+  h.textContent = 'Due calici a terra.'; await attendi(2600); h.textContent = '';
+  if (D.scene?.colpo) { const c = $('#fondo'); c.classList.add('scena'); c.innerHTML = `<img src="${D.scene.colpo}" alt="">`; anima(c, {}); sfondo = null; palco.classList.add('colpo'); await attendi(7000); palco.classList.remove('colpo'); }
+  palco.classList.remove('spento'); buio = false; scena = ''; Su.fx('luce'); disegna();
 }
 
 function disegna() {
@@ -102,7 +104,7 @@ function disegna() {
   if (carta) { mezzo.innerHTML = '<div class="foglio"></div>'; Su.fx('carta'); batti(l.testo, $('.foglio'), chiave); return; }
   if (chiave === 'finale') { mezzo.innerHTML = finale(); if (D.foto) blob(D.foto).then(u => { const i = $('.gruppo img'); if (i && u) { i.src = u; i.parentNode.classList.add('su'); } }); Su.brano(true); frase('chiuso', false); return; }
   if (f.n >= 10) { const p = D.passi[D.passo]; Su.brano(null); return p.tipo === 'capitolo' ? capitolo(p, chiave) : confronto(p); }
-  mezzo.innerHTML = S[nome()](); Su.brano(f.n <= 2 ? true : null); if (Date.now() - scarto - f.da < 240000) setTimeout(() => scena === chiave && frase(f.id, !/^r\d$/.test(f.id)), 1500);
+  mezzo.innerHTML = S[nome()](); Su.brano(f.n <= 2 ? true : null); if (Date.now() - scarto - f.da < 240000) setTimeout(() => scena === chiave && (D.parla || !/^r\d$/.test(f.id)) && frase(f.id, !/^r\d$/.test(f.id)), 1500);
 }
 
 /* Tempo, musica e Corvo */
