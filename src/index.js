@@ -17,10 +17,10 @@ import * as Z from './pagine/feste.js';
 import { foto } from './lib/foto.js';
 import { materiale, copertina } from './lib/contenuti.js';
 const STATICHE = /^\/(css|js|img|font|tel|kit|co\/voce|co\/corvo)\//;
-const PUBBLICHE = ['/', '/casi/murder-at-christmas', '/casi/camera-oscura', '/come-funziona', '/domande', '/assistenza', '/privacy', '/condizioni', '/fotografie'];
+const PUBBLICHE = ['/', '/casi', '/casi/murder-at-christmas', '/casi/camera-oscura', '/come-funziona', '/domande', '/assistenza', '/privacy', '/condizioni', '/fotografie'];
 // Ogni rotta: metodo, percorso, livello (0 chiunque, 1 cliente, 2 gestione), funzione
 const R = [
-  ['GET', '/', 0, H.vetrina], ['GET', '/casi', 0, () => new Response(null, { status: 302, headers: { Location: '/#casi' } })], ['GET', '/casi/murder-at-christmas', 0, P.caso], ['GET', '/come-funziona', 0, H.comeFunziona], ['GET', '/domande', 0, P.domande], ['GET', '/privacy', 0, P.privacy], ['GET', '/condizioni', 0, P.condizioni], ['GET', '/fotografie', 0, Z.fotografie], ['GET', '/assistenza', 0, c => P.assistenza(c)], ['POST', '/assistenza', 0, P.assistenzaInvia],
+  ['GET', '/', 0, H.vetrina], ['GET', '/casi', 0, H.elenco], ['GET', '/casi/murder-at-christmas', 0, P.caso], ['GET', '/come-funziona', 0, H.comeFunziona], ['GET', '/domande', 0, P.domande], ['GET', '/privacy', 0, P.privacy], ['GET', '/condizioni', 0, P.condizioni], ['GET', '/fotografie', 0, Z.fotografie], ['GET', '/assistenza', 0, c => P.assistenza(c)], ['POST', '/assistenza', 0, P.assistenzaInvia],
   ['GET', '/accedi', 0, c => c.utente ? vai('/libreria') : C.accedi(c)], ['POST', '/accedi', 0, C.accediInvia], ['GET', '/registrati', 0, c => c.utente ? vai('/libreria') : C.registrati(c)], ['POST', '/registrati', 0, C.registratiInvia], ['POST', '/esci', 0, C.esci], ['GET', '/recupero', 0, c => C.recupero(c)], ['POST', '/recupero', 0, C.recuperoInvia], ['GET', '/nuova-password/:g', 0, C.nuovaPassword], ['POST', '/nuova-password/:g', 0, C.nuovaPasswordInvia],
   ['GET', '/conto', 1, c => C.conto(c)], ['GET', '/conto/dati.json', 1, C.datiMiei], ['POST', '/conto/:a', 1, C.contoAzione],
   ['GET', '/acquista/:p', 1, (c, p) => L.acquista(c, p)], ['POST', '/acquista/:p', 1, L.acquistaInvia], ['GET', '/ordini/:o', 1, L.ordine], ['GET', '/libreria', 1, L.libreria], ['GET', '/libreria/:p', 1, L.materiali], ['GET', '/libreria/:p/scarica/:f', 1, L.scarica],

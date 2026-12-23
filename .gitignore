@@ -5,3 +5,7 @@ contenuti/aperti/
 prove/schermate/
 casi/aperti/
 casi/materiali/
+
+# prodotti dalla scena 3D
+attrezzi/*.png
+attrezzi/punti.json

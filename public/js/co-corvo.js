@@ -1,13 +1,13 @@
 // Il Corvo: le sfaccettature del disegno originale tagliate in pezzi e mosse come una marionetta.
 import { livello } from './co-suono.js';
 const L = 1208, H = 1080, C = [683, 497];
-const PEZZI = { // contorno, perno, ampiezza del movimento, ritardo
+export const PEZZI = { // contorno, perno, ampiezza del movimento, ritardo
   p1: [[[0, 40], [30, 60], [470, 205], [500, 250], [545, 330], [520, 322], [135, 252], [0, 100]], [600, 420], .055, 0], p2: [[[280, 5], [720, 250], [700, 285], [640, 270], [490, 215], [340, 175], [280, 40]], [690, 420], .045, .5], p3: [[[20, 225], [520, 312], [560, 400], [200, 395], [20, 260]], [600, 440], .05, .9], p4: [[[130, 385], [505, 372], [500, 450], [310, 505], [130, 420]], [600, 470], .045, 1.3], p5: [[[275, 505], [480, 445], [490, 540], [430, 580], [275, 535]], [600, 500], .04, 1.7],
 };
 const TESTA = [[690, 295], [690, 90], [1208, 90], [1208, 262], [1050, 285], [1000, 345], [860, 372], [780, 300]], BECCO = [[972, 217], [1010, 222], [1085, 219], [1130, 222], [1168, 233], [1165, 252], [1010, 262], [982, 238]];
-const via = (c, p) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
-const foglio = f => { const k = document.createElement('canvas'); k.width = L; k.height = H; f(k.getContext('2d')); return k; };
-let pezzi; const carica = new Promise((ok, no) => { const i = new Image(); i.onload = () => {
+export const via = (c, p) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+export const foglio = f => { const k = document.createElement('canvas'); k.width = L; k.height = H; f(k.getContext('2d')); return k; };
+export let pezzi; export const carica = new Promise((ok, no) => { const i = new Image(); i.onload = () => {
   const taglio = p => foglio(c => { via(c, p); c.clip(); c.drawImage(i, 0, 0, L, H); }), togli = (c, p) => { c.globalCompositeOperation = 'destination-out'; via(c, p); c.fill(); c.globalCompositeOperation = 'source-over'; };
   pezzi = { base: foglio(c => { c.drawImage(i, 0, 0, L, H); for (const k in PEZZI) togli(c, PEZZI[k][0]); togli(c, [[690, 250], [690, 80], [1208, 80], [1208, 270], [1000, 290], [850, 330], [770, 290], [705, 290]]); }), testa: foglio(c => { c.drawImage(taglio(TESTA), 0, 0); togli(c, BECCO); }), becco: taglio(BECCO) };
   for (const k in PEZZI) pezzi[k] = taglio(PEZZI[k][0]); ok();
